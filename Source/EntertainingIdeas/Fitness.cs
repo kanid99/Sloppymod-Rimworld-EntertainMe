@@ -34,7 +34,8 @@ namespace EntertainingIdeas
     ///
     /// The art for these is modelled in 3D and drawn from RimWorld's camera
     /// (Source/TextureGen/fitness.py), so a point on the model lands on screen
-    /// at (x, 0.8 * depth + 0.6 * height) tiles from the building's centre.
+    /// at (x, depth + 0.6 * height) tiles from the building's centre - RimWorld draws
+    /// the floor at full size and stands heights up on it.
     /// The colonist is moved about with the job's body offset - the same hook
     /// vanilla's dancing uses - to sit on the saddle, lie on the bench, climb
     /// the holds or bounce, without Harmony.
@@ -115,7 +116,7 @@ namespace EntertainingIdeas
                 case 3: x = model.y; y = -model.x; break;   // west
             }
             Vector3 centre = parent.TrueCenter();
-            return new Vector3(centre.x + x, 0f, centre.z + 0.8f * y + 0.6f * model.z);
+            return new Vector3(centre.x + x, 0f, centre.z + y + 0.6f * model.z);
         }
 
         /// <summary>
@@ -125,7 +126,7 @@ namespace EntertainingIdeas
         public Vector3 WorldToModel(Vector3 world)
         {
             Vector3 centre = parent.TrueCenter();
-            float dx = world.x - centre.x, dz = (world.z - centre.z) / 0.8f;
+            float dx = world.x - centre.x, dz = world.z - centre.z;
             switch (parent.Rotation.AsInt)
             {
                 case 1: return new Vector3(dz, -dx, 0f);    // east

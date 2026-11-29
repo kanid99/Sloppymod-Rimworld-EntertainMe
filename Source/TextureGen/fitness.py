@@ -77,6 +77,18 @@ class Solid:
     def __init__(self, faces, color):
         self.faces = faces
         self.color = color
+        self.tex = None          # textured quads only: see tex_quad
+        self.tag = None
+
+
+def tex_quad(tl, tr, br, bl, image, tag=None):
+    """A flat quad with a picture on it: the image's top-left corner at tl,
+    top-right at tr, and so on. The camera is orthographic, so mapping it
+    across each triangle is exact. `tag` names it for overlay renders."""
+    s = Solid([[tl, tr, br, bl]], (200, 200, 200, 255))
+    s.tex = np.asarray(image.convert("RGBA"), np.float32)
+    s.tag = tag
+    return s
 
 
 def box(x0, x1, y0, y1, z0, z1, color):
@@ -142,7 +154,7 @@ def turn(p, facing):
 
 
 # --------------------------------------------------------------------------- rendering
-def _faces(solids, facing):
+def _faces(solids, facing, view=VIEW):
     out = []
     for s in solids:
         pts_all = [turn(p, facing) for f in s.faces for p in f]
@@ -155,26 +167,48 @@ def _faces(solids, facing):
                 n = _add(n, ((a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])))
             n = _norm(n)
             fc = _mul(tuple(sum(c) for c in zip(*pts)), 1.0 / len(pts))
-            if _dot(n, _sub(fc, centre)) < 0:
+            if s.tex is not None:
+                # A lone quad has no inside to point away from: its corners
+                # go round clockwise seen from the front, so the front is the
+                # far side of Newell's normal.
                 n = _mul(n, -1)
-            if _dot(n, VIEW) <= 1e-4:
+            elif _dot(n, _sub(fc, centre)) < 0:
+                n = _mul(n, -1)
+            if _dot(n, view) <= 1e-4:
                 continue
-            out.append((pts, _shade(s.color, n)))
+            if s.tex is not None:
+                light = _shade((200, 200, 200, 255), n)[0] / 200.0
+                uvs = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
+                out.append((pts, (s.tex, uvs, light, s.tag)))
+            else:
+                out.append((pts, _shade(s.color, n)))
     return out
 
 
-def render(solids, facing, size, origin, outline=True):
+def render(solids, facing, size, origin, outline=True, overlay=None, up=UP):
     """Draw solids (modelled facing south) turned to `facing`, on a canvas of
-    `size` px with the model origin at pixel `origin`."""
+    `size` px with the model origin at pixel `origin`.
+
+    With `overlay` ({tag: image}), draw only what the textured quads with
+    those tags show of those images, where the rest of the model does not
+    hide them: an animation frame that lines up with the full render.
+
+    `up` is where a step north (y) and a step up (z) land on screen, in
+    tiles. RimWorld draws the floor grid at full size and stands things up
+    on it, so up=(0, 1, k) is its true projection; the default squashes
+    depth to 0.8, which the fitness equipment was drawn with."""
+    view = _norm((0.0, -up[2], up[1]))
     w, h = size
     ox, oy = origin
     W, H = w * SS, h * SS
     col = np.zeros((H, W, 3), np.float32)
+    alpha = np.zeros((H, W), np.float32)
     zb = np.full((H, W), -1e9, np.float32)
     fid = np.full((H, W), -1, np.int32)
-    for k, (pts, rgb) in enumerate(_faces(solids, facing)):
-        p2 = np.array([((ox + p[0] * S) * SS, (oy - (UP[1] * p[1] + UP[2] * p[2]) * S) * SS) for p in pts], np.float32)
-        dz = np.array([_dot(p, VIEW) for p in pts], np.float32)
+    overlay = {k: np.asarray(v.convert("RGBA"), np.float32) for k, v in (overlay or {}).items()}
+    for k, (pts, rgb) in enumerate(_faces(solids, facing, view)):
+        p2 = np.array([((ox + p[0] * S) * SS, (oy - (up[1] * p[1] + up[2] * p[2]) * S) * SS) for p in pts], np.float32)
+        dz = np.array([_dot(p, view) for p in pts], np.float32)
         for t in range(1, len(p2) - 1):
             tri = np.array([p2[0], p2[t], p2[t + 1]])
             tz = np.array([dz[0], dz[t], dz[t + 1]])
@@ -197,8 +231,31 @@ def render(solids, facing, size, origin, outline=True):
             sub = zb[y0:y1, x0:x1]
             win = inside & (z > sub + 1e-5)
             sub[win] = z[win]
-            col[y0:y1, x0:x1][win] = rgb
+            if isinstance(rgb[0], np.ndarray):
+                tex, uvs, light, tag = rgb
+                if overlay:
+                    tex = overlay.get(tag)
+                if tex is not None:
+                    ua = np.array([uvs[0], uvs[t], uvs[t + 1]], np.float32)
+                    u = w0 * ua[0, 0] + w1 * ua[1, 0] + w2 * ua[2, 0]
+                    v = w0 * ua[0, 1] + w1 * ua[1, 1] + w2 * ua[2, 1]
+                    th, tw = tex.shape[0], tex.shape[1]
+                    tx = np.clip((u * tw).astype(np.int32), 0, tw - 1)
+                    ty = np.clip((v * th).astype(np.int32), 0, th - 1)
+                    sample = tex[ty, tx]
+                    col[y0:y1, x0:x1][win] = sample[win][:, :3] * (1.0 if overlay else light)
+                    alpha[y0:y1, x0:x1][win] = sample[win][:, 3]
+                else:
+                    alpha[y0:y1, x0:x1][win] = 0.0
+            else:
+                col[y0:y1, x0:x1][win] = rgb
+                alpha[y0:y1, x0:x1][win] = 0.0 if overlay else 255.0
             fid[y0:y1, x0:x1][win] = k
+    if overlay:
+        rgba = np.zeros((H, W, 4), np.float32)
+        rgba[..., :3] = col
+        rgba[..., 3] = alpha
+        return _downsample(rgba, w, h)
     mask = fid >= 0
     # a soft tint where the visible face changes
     edge = np.zeros_like(mask)
@@ -220,12 +277,38 @@ def render(solids, facing, size, origin, outline=True):
         rgba[grown, 3] = 255
     rgba[mask, :3] = col[mask]
     rgba[mask, 3] = 255
+    return _downsample(rgba, w, h)
+
+
+def _downsample(rgba, w, h):
     pm = rgba.copy()
     pm[..., :3] *= pm[..., 3:4] / 255.0
     pm = pm.reshape(h, SS, w, SS, 4).mean(axis=(1, 3))
     a = pm[..., 3:4]
     rgb = np.where(a > 0, pm[..., :3] * 255.0 / np.maximum(a, 1e-6), 0)
     return Image.fromarray(np.concatenate([rgb, a], axis=2).clip(0, 255).astype(np.uint8), "RGBA")
+
+
+# RimWorld's projection: the floor at full size, heights standing up at 0.6.
+RW_UP = (0.0, 1.0, 0.6)
+
+
+def fit_canvas(models, pad=10):
+    """The smallest square canvas (a multiple of 32 px) that holds every
+    model in every facing, and where the footprint's centre goes on it.
+    Returns (size, origin, drawOffset north in tiles, drawSize in tiles)."""
+    big, o = 1024, 512
+    top = bottom = side = 0
+    for solids in models:
+        for f in FACINGS:
+            box_ = render(solids, f, (big, big), (o, o), up=RW_UP).getbbox()
+            if box_:
+                x0, y0, x1, y1 = box_
+                side = max(side, o - x0, x1 - o)
+                top, bottom = max(top, o - y0), max(bottom, y1 - o)
+    n = 32 * -(-(max(2 * side, top + bottom) + 2 * pad) // 32)
+    oy = (n - (top + bottom)) // 2 + top
+    return (n, n), (n // 2, oy), (oy - n / 2.0) / S, n / float(S)
 
 
 def _save(img, out, name):
@@ -302,7 +385,9 @@ def build_trampoline(out):
 
 
 # --------------------------------------------------------------------------- 2. punching bag
-BAG_CANVAS, BAG_ORIGIN = (256, 256), (128, 200)
+# Sizes from fit_canvas, in RimWorld's projection; the defs carry the
+# matching drawSize and drawOffset.
+BAG_CANVAS, BAG_ORIGIN = (288, 288), (144, 217)       # drawSize 2.25, drawOffset 0.5703
 BAG_PIVOT = (0.0, 0.04, 1.85)      # the arm's tip, in the stand's (south-facing) frame
 BAG_LEN = 1.49                     # pivot to the bag's foot
 BAG_STEP = 0.08                    # sprite grid step at the foot, in tiles
@@ -329,20 +414,20 @@ def bag(dx, dy):
 
 def build_punching_bag(out):
     for f in FACINGS:
-        _save(render(bag_stand(), f, BAG_CANVAS, BAG_ORIGIN), out, "PunchingBagStand_" + f)
+        _save(render(bag_stand(), f, BAG_CANVAS, BAG_ORIGIN, up=RW_UP), out, "PunchingBagStand_" + f)
     # Facing north the post stands between the camera and the bag.
-    _save(render(bag_stand(post_only=True), "north", BAG_CANVAS, BAG_ORIGIN), out, "PunchingBagPostNorth")
+    _save(render(bag_stand(post_only=True), "north", BAG_CANVAS, BAG_ORIGIN, up=RW_UP), out, "PunchingBagPostNorth")
     n = 0
     for i in range(-BAG_GRID, BAG_GRID + 1):
         for j in range(-BAG_GRID, BAG_GRID + 1):
-            img = render(bag(i * BAG_STEP, j * BAG_STEP), "south", BAG_SPRITE, BAG_SPRITE_PIVOT)
+            img = render(bag(i * BAG_STEP, j * BAG_STEP), "south", BAG_SPRITE, BAG_SPRITE_PIVOT, up=RW_UP)
             _save(img, out, "PunchingBag_%d_%d" % (i + BAG_GRID, j + BAG_GRID))
             n += 1
     print("  PunchingBagStand_{north,east,south,west}, PunchingBagPostNorth, %d bag sprites" % n)
 
 
 # --------------------------------------------------------------------------- 3. weight bench
-BENCH_CANVAS, BENCH_ORIGIN = (320, 320), (160, 200)
+BENCH_CANVAS, BENCH_ORIGIN = (384, 384), (192, 247)   # drawSize 3, drawOffset 0.4297
 BENCH_FRAMES = 8
 BENCH_LIFT = (0.0, 0.3, 0.7, 1.0, 1.0, 0.7, 0.3, 0.0)
 
@@ -370,16 +455,16 @@ def barbell(lift):
 def build_weight_bench(out):
     for f in FACINGS:
         suffix = _facing_suffix(f)
-        _save(render(bench_frame(), f, BENCH_CANVAS, BENCH_ORIGIN), out, "WeightBench_" + f)
+        _save(render(bench_frame(), f, BENCH_CANVAS, BENCH_ORIGIN, up=RW_UP), out, "WeightBench_" + f)
         # The bar is its own overlay, drawn over the colonist lying under it.
-        _save(render(barbell(0.0), f, BENCH_CANVAS, BENCH_ORIGIN), out, "WeightBenchBarRacked%s_0" % suffix)
+        _save(render(barbell(0.0), f, BENCH_CANVAS, BENCH_ORIGIN, up=RW_UP), out, "WeightBenchBarRacked%s_0" % suffix)
         for i, lift in enumerate(BENCH_LIFT):
-            _save(render(barbell(lift), f, BENCH_CANVAS, BENCH_ORIGIN), out, "WeightBenchBar%s_%d" % (suffix, i))
+            _save(render(barbell(lift), f, BENCH_CANVAS, BENCH_ORIGIN, up=RW_UP), out, "WeightBenchBar%s_%d" % (suffix, i))
     print("  WeightBench_{north,east,south,west} + bar frames per facing")
 
 
 # --------------------------------------------------------------------------- 4. exercise bike
-BIKE_CANVAS, BIKE_ORIGIN = (256, 256), (128, 170)
+BIKE_CANVAS, BIKE_ORIGIN = (224, 224), (112, 148)     # drawSize 1.75, drawOffset 0.2813
 BIKE_FRAMES = 8
 
 
@@ -412,7 +497,7 @@ def exercise_bike(phase=0.0):
 def build_exercise_bike(out):
     for f in FACINGS:
         suffix = _facing_suffix(f)
-        _save(render(exercise_bike(0.0), f, BIKE_CANVAS, BIKE_ORIGIN), out, "ExerciseBike_" + f)
+        _save(render(exercise_bike(0.0), f, BIKE_CANVAS, BIKE_ORIGIN, up=RW_UP), out, "ExerciseBike_" + f)
         for i in range(BIKE_FRAMES):
             _save(render(exercise_bike(i / float(BIKE_FRAMES)), f, BIKE_CANVAS, BIKE_ORIGIN),
                   out, "ExerciseBikePedal%s_%d" % (suffix, i))
@@ -422,7 +507,7 @@ def build_exercise_bike(out):
 # --------------------------------------------------------------------------- 5. bouldering wall
 # A 2x1 panel with the crash mat drawn on the row in front, where the
 # climber's interaction cell is.
-WALL_CANVAS, WALL_ORIGIN = (512, 512), (256, 300)
+WALL_CANVAS, WALL_ORIGIN = (544, 544), (272, 331)     # drawSize 4.25, drawOffset 0.4609
 
 
 def bouldering_wall():
@@ -451,7 +536,7 @@ def bouldering_wall():
 
 def build_bouldering_wall(out):
     for f in FACINGS:
-        _save(render(bouldering_wall(), f, WALL_CANVAS, WALL_ORIGIN), out, "BoulderingWall_" + f)
+        _save(render(bouldering_wall(), f, WALL_CANVAS, WALL_ORIGIN, up=RW_UP), out, "BoulderingWall_" + f)
     print("  BoulderingWall_{north,east,south,west}  (%dx%d)" % WALL_CANVAS)
 
 

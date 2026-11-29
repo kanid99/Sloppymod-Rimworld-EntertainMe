@@ -142,24 +142,20 @@
     <graphicData>
       <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
-      <!-- Drawn bigger than the 1x2 footprint, the way tall furniture is.
-           Side-on a pinball is about as tall as it is long, so it stands on
-           its footprint and rises over the tile behind. Facing south the
-           playfield fills the footprint and the backbox stands up past its
-           far end, over the tile behind - so against a wall it overlaps the
-           wall's face, like any cabinet stood against one, and takes no more
-           floor. The south texture is drawn from the bottom of its square;
-           drawOffsetSouth lifts the square to put that on the footprint. -->
-      <drawSize>(2.6,2.6)</drawSize>
-      <drawOffsetSouth>(0,0,0.3)</drawOffsetSouth>
+      <!-- Rendered from a 3D model (Source/TextureGen/pinball3d.py) in
+           RimWorld's own projection: the floor at full size, heights standing
+           up on it. Facing south the backbox rises well over the tile behind,
+           so every facing is drawn 0.55 of a tile north of the footprint. -->
+      <drawSize>(3.25,3.25)</drawSize>
+      <drawOffset>(0,0,0.5859)</drawOffset>
       <shadowData>
         <volume>(0.75,0.5,1.7)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.35,0.13,0.3,0.74)</rectN>
-        <rectS>(0.35,0.01,0.3,0.98)</rectS>
-        <rectE>(0.18,0.41,0.64,0.43)</rectE>
-        <rectW>(0.18,0.41,0.64,0.43)</rectW>
+        <rectN>(0.34,0.09,0.32,0.69)</rectN>
+        <rectS>(0.34,0.03,0.32,0.94)</rectS>
+        <rectE>(0.19,0.17,0.63,0.65)</rectE>
+        <rectW>(0.17,0.17,0.63,0.65)</rectW>
       </damageData>
     </graphicData>
     <size>(1,2)</size>
@@ -200,7 +196,7 @@
         <framePath>EntertainingIdeas/Buildings/PinballPlay</framePath>
         <frameCount>8</frameCount>
         <ticksPerFrame>6</ticksPerFrame>
-        <drawSize>(2.6,2.6)</drawSize>
+        <drawSize>(3.25,3.25)</drawSize>
         <playJobs>
           <li>EI_Play_Pinball</li>
         </playJobs>
@@ -212,7 +208,7 @@
         <framePath>EntertainingIdeas/Buildings/PinballPlayNorth</framePath>
         <frameCount>8</frameCount>
         <ticksPerFrame>6</ticksPerFrame>
-        <drawSize>(2.6,2.6)</drawSize>
+        <drawSize>(3.25,3.25)</drawSize>
         <playJobs>
           <li>EI_Play_Pinball</li>
         </playJobs>
@@ -224,7 +220,7 @@
         <framePath>EntertainingIdeas/Buildings/PinballPlayEast</framePath>
         <frameCount>8</frameCount>
         <ticksPerFrame>6</ticksPerFrame>
-        <drawSize>(2.6,2.6)</drawSize>
+        <drawSize>(3.25,3.25)</drawSize>
         <playJobs>
           <li>EI_Play_Pinball</li>
         </playJobs>
@@ -236,7 +232,7 @@
         <framePath>EntertainingIdeas/Buildings/PinballPlayWest</framePath>
         <frameCount>8</frameCount>
         <ticksPerFrame>6</ticksPerFrame>
-        <drawSize>(2.6,2.6)</drawSize>
+        <drawSize>(3.25,3.25)</drawSize>
         <playJobs>
           <li>EI_Play_Pinball</li>
         </playJobs>
@@ -2944,10 +2940,13 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/PunchingBagStand</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,2)</drawSize>
-      <drawOffset>(0,0,0.5625)</drawOffset>
+      <drawSize>(2.25,2.25)</drawSize>
+      <drawOffset>(0,0,0.5703)</drawOffset>
       <damageData>
-        <rect>(0.15,0.1,0.7,0.8)</rect>
+        <rectN>(0.30,0.03,0.40,0.75)</rectN>
+        <rectS>(0.30,0.15,0.40,0.82)</rectS>
+        <rectE>(0.29,0.05,0.31,0.76)</rectE>
+        <rectW>(0.40,0.05,0.31,0.76)</rectW>
       </damageData>
     </graphicData>
     <rotatable>true</rotatable>
@@ -2991,10 +2990,13 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/WeightBench</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2.5,2.5)</drawSize>
-      <drawOffset>(0,0,0.3125)</drawOffset>
+      <drawSize>(3,3)</drawSize>
+      <drawOffset>(0,0,0.4297)</drawOffset>
       <damageData>
-        <rect>(0.2,0.1,0.6,1.8)</rect>
+        <rectN>(0.30,0.06,0.39,0.70)</rectN>
+        <rectS>(0.30,0.10,0.39,0.71)</rectS>
+        <rectE>(0.21,0.16,0.60,0.58)</rectE>
+        <rectW>(0.20,0.16,0.60,0.58)</rectW>
       </damageData>
     </graphicData>
     <size>(1,2)</size>
@@ -3035,7 +3037,7 @@
         <ticksPerFrame>12</ticksPerFrame>
         <idleFramePath>EntertainingIdeas/Buildings/WeightBenchBarRacked</idleFramePath>
         <idleFrameCount>1</idleFrameCount>
-        <drawSize>(2.5,2.5)</drawSize>
+        <drawSize>(3,3)</drawSize>
         <perFacing>true</perFacing>
         <drawOverPawns>true</drawOverPawns>
         <playJobs>
@@ -3052,10 +3054,13 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/ExerciseBike</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,2)</drawSize>
-      <drawOffset>(0,0,0.328125)</drawOffset>
+      <drawSize>(1.75,1.75)</drawSize>
+      <drawOffset>(0,0,0.2813)</drawOffset>
       <damageData>
-        <rect>(0.2,0.1,0.6,0.8)</rect>
+        <rectN>(0.31,0.08,0.38,0.83)</rectN>
+        <rectS>(0.31,0.08,0.38,0.70)</rectS>
+        <rectE>(0.25,0.15,0.53,0.71)</rectE>
+        <rectW>(0.23,0.15,0.53,0.71)</rectW>
       </damageData>
     </graphicData>
     <rotatable>true</rotatable>
@@ -3094,7 +3099,7 @@
         <framePath>EntertainingIdeas/Buildings/ExerciseBikePedal</framePath>
         <frameCount>8</frameCount>
         <ticksPerFrame>5</ticksPerFrame>
-        <drawSize>(2,2)</drawSize>
+        <drawSize>(1.75,1.75)</drawSize>
         <perFacing>true</perFacing>
         <playJobs>
           <li>EI_Exercise_ExerciseBike</li>
@@ -3113,10 +3118,13 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/BoulderingWall</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(4,4)</drawSize>
-      <drawOffset>(0,0,0.34375)</drawOffset>
+      <drawSize>(4.25,4.25)</drawSize>
+      <drawOffset>(0,0,0.4609)</drawOffset>
       <damageData>
-        <rect>(0.05,0.1,1.9,0.8)</rect>
+        <rectN>(0.26,0.27,0.48,0.50)</rectN>
+        <rectS>(0.26,0.04,0.48,0.77)</rectS>
+        <rectE>(0.38,0.15,0.47,0.81)</rectE>
+        <rectW>(0.15,0.15,0.47,0.81)</rectW>
       </damageData>
     </graphicData>
     <size>(2,1)</size>

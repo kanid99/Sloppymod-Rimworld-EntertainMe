@@ -856,18 +856,22 @@ def pinball_side(facing, cab, cab_dark, field, accent, accent2, glass, motif):
 
 
 def pinball(name, cab, cab_dark, field, accent, accent2, glass, motif):
-    """One table in all four facings. Returns the south view for the preview."""
+    """One table in all four facings, rendered from a 3D model (pinball3d.py)
+    whose playfield, backglass and apron are cut from the face-on drawing.
+    Returns the face-on drawing for the preview."""
+    import pinball3d
     colours = (cab, cab_dark, field, accent, accent2, glass, motif)
-    views = {
-        "south": pinball_south(*colours),
-        "north": pinball_north(*colours),
-        "east": pinball_side("east", *colours),
-        "west": pinball_side("west", *colours),
-    }
-    for facing, canvas in views.items():
-        PinballView(facing).save(canvas, os.path.join(OUT, "%s_%s.png" % (name, facing)))
-    print("  %s_{north,east,south,west}.png  (%dx%d)" % (name, PB_SQ, PB_SQ))
-    return views["south"]
+    south = pinball_south(*colours)
+    pinball3d.build(name, colours, south, OUT)
+    global _PB_MODEL_SOURCE
+    if _PB_MODEL_SOURCE is None:
+        _PB_MODEL_SOURCE = (colours, south)
+    return south
+
+
+# The first table's colours and face-on drawing: the play frames are laid on
+# its model, which every table shares in shape.
+_PB_MODEL_SOURCE = None
 
 
 def motif_classic(c, L, R, TOP):
@@ -2347,11 +2351,13 @@ def pinball_play_frame(view, i, total):
 
 
 def pinball_play_frames(total=8):
-    for facing, stem in PB_PLAY_FILES.items():
-        view = PinballView(facing)
-        for i in range(total):
-            view.save(pinball_play_frame(view, i, total), os.path.join(OUT, "%s_%d.png" % (stem, i)))
-        print("  %s_0..%d.png  (%dx%d)" % (stem, total - 1, PB_SQ, PB_SQ))
+    """Drawn face-on, then laid on the 3D model's playfield and backglass for
+    every facing (pinball3d.build_frames)."""
+    import pinball3d
+    colours, south = _PB_MODEL_SOURCE
+    view = PinballView("south")
+    frames = [pinball_play_frame(view, i, total) for i in range(total)]
+    pinball3d.build_frames(colours, south, frames, PB_PLAY_FILES, OUT)
 
 
 # ---------------------------------------------------------------------------
