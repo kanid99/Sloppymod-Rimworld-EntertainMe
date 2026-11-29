@@ -1712,14 +1712,14 @@ def cocktail_cabinet(name, screen_drawer, trim):
             c.circle(cx + 6 + i * 11, sy, 3.4, (236, 196, 76, 255))
     c.rect(cx + 44, cy - 10, cx + 52, cy + 10, (28, 26, 32, 255), 3)   # coin slot
 
-    px = c.pixels()
-    for facing in COCKTAIL_TURNS:
-        view = Canvas(160, 160)
-        cocktail_face(view, facing, trim)
-        cocktail_top(view, px, facing)
-        view.save(os.path.join(OUT, "%s_%s.png" % (name, facing)))
-    print("  %s_{north,east,south,west}.png  (160x160)" % name)
+    # Every facing is a render of a 3D cabinet with this drawing on its top.
+    import cocktail3d
+    _COCKTAIL_SOLIDS[name] = cocktail3d.build(name, c, trim, OUT)
     return c
+
+
+# Each table's 3D model, for laying its screen frames on (see _screen_strip).
+_COCKTAIL_SOLIDS = {}
 
 
 def cocktail_arcade():
@@ -1731,17 +1731,16 @@ def cocktail_climb():
 
 
 def _screen_strip(name, drawer, total):
-    """One strip per facing (CompAnimatedScreen perFacing), each frame put
-    through the same turn and squeeze as the cabinet top it lies on."""
+    """One strip per facing (CompAnimatedScreen perFacing): each frame drawn
+    flat, then laid on the table's 3D top for every facing."""
+    import cocktail3d
+    table = name.replace("Screen", "").replace("Title", "")
+    frames = []
     for i in range(total):
         c = Canvas(160, 160)
         drawer(c, i, total)
-        px = c.pixels()
-        for facing in COCKTAIL_TURNS:
-            view = Canvas(160, 160)
-            cocktail_top(view, px, facing)
-            view.save(os.path.join(OUT, "%s%s_%d.png" % (name, facing.capitalize(), i)))
-    print("  %s{North,East,South,West}_0..%d.png  (160x160)" % (name, total - 1))
+        frames.append(c)
+    cocktail3d.build_strip(_COCKTAIL_SOLIDS[table], name, frames, OUT)
 
 
 def cocktail_arcade_frames(total=16):

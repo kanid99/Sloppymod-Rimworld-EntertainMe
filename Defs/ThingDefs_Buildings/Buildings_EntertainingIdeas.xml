@@ -393,12 +393,18 @@
     <designatorDropdown>EI_CocktailTables</designatorDropdown>
     <graphicData>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.15,1.15)</drawSize>
+      <drawSize>(1.5,1.5)</drawSize>
+      <!-- Rendered from a 3D model (Source/TextureGen/cocktail3d.py) in
+           RimWorld's projection; the texture sits this far north of the tile. -->
+      <drawOffset>(0,0,0.3125)</drawOffset>
       <shadowData>
         <volume>(0.8,0.35,0.8)</volume>
       </shadowData>
       <damageData>
-        <rect>(0.08,0.08,0.84,0.84)</rect>
+        <rectN>(0.19,0.06,0.62,0.84)</rectN>
+        <rectS>(0.19,0.06,0.62,0.84)</rectS>
+        <rectE>(0.19,0.06,0.62,0.84)</rectE>
+        <rectW>(0.19,0.06,0.62,0.84)</rectW>
       </damageData>
     </graphicData>
     <!-- Turns, so the two seats - joystick sides - can be lined up with
@@ -459,7 +465,7 @@
         <framePath>EntertainingIdeas/Buildings/CocktailArcadeScreen</framePath>
         <frameCount>16</frameCount>
         <ticksPerFrame>8</ticksPerFrame>
-        <drawSize>(1.15,1.15)</drawSize>
+        <drawSize>(1.5,1.5)</drawSize>
         <!-- Drawn onto the cabinet top for each facing, squeezed the same way. -->
         <perFacing>true</perFacing>
         <idleFramePath>EntertainingIdeas/Buildings/CocktailArcadeTitle</idleFramePath>
@@ -2037,7 +2043,7 @@
         <framePath>EntertainingIdeas/Buildings/CocktailClimbScreen</framePath>
         <frameCount>16</frameCount>
         <ticksPerFrame>8</ticksPerFrame>
-        <drawSize>(1.15,1.15)</drawSize>
+        <drawSize>(1.5,1.5)</drawSize>
         <!-- Drawn onto the cabinet top for each facing, squeezed the same way. -->
         <perFacing>true</perFacing>
         <idleFramePath>EntertainingIdeas/Buildings/CocktailClimbTitle</idleFramePath>
@@ -2076,7 +2082,7 @@
         <framePath>EntertainingIdeas/Buildings/CocktailInfestScreen</framePath>
         <frameCount>16</frameCount>
         <ticksPerFrame>8</ticksPerFrame>
-        <drawSize>(1.15,1.15)</drawSize>
+        <drawSize>(1.5,1.5)</drawSize>
         <!-- Drawn onto the cabinet top for each facing, squeezed the same way. -->
         <perFacing>true</perFacing>
         <idleFramePath>EntertainingIdeas/Buildings/CocktailInfestTitle</idleFramePath>

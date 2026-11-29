@@ -230,15 +230,22 @@ def render(solids, facing, size, origin, outline=True, overlay=None, up=UP):
             z = w0 * tz[0] + w1 * tz[1] + w2 * tz[2]
             sub = zb[y0:y1, x0:x1]
             win = inside & (z > sub + 1e-5)
-            sub[win] = z[win]
             if isinstance(rgb[0], np.ndarray):
                 tex, uvs, light, tag = rgb
+                base_tex = tex
                 if overlay:
                     tex = overlay.get(tag)
+                ua = np.array([uvs[0], uvs[t], uvs[t + 1]], np.float32)
+                u = w0 * ua[0, 0] + w1 * ua[1, 0] + w2 * ua[2, 0]
+                v = w0 * ua[0, 1] + w1 * ua[1, 1] + w2 * ua[2, 1]
+                # The picture's own transparent parts are holes: a rounded
+                # tabletop's corners show what is under them, in every render.
+                bh, bw = base_tex.shape[0], base_tex.shape[1]
+                bx = np.clip((u * bw).astype(np.int32), 0, bw - 1)
+                by = np.clip((v * bh).astype(np.int32), 0, bh - 1)
+                win = win & (base_tex[by, bx][..., 3] >= 128)
+                sub[win] = z[win]
                 if tex is not None:
-                    ua = np.array([uvs[0], uvs[t], uvs[t + 1]], np.float32)
-                    u = w0 * ua[0, 0] + w1 * ua[1, 0] + w2 * ua[2, 0]
-                    v = w0 * ua[0, 1] + w1 * ua[1, 1] + w2 * ua[2, 1]
                     th, tw = tex.shape[0], tex.shape[1]
                     tx = np.clip((u * tw).astype(np.int32), 0, tw - 1)
                     ty = np.clip((v * th).astype(np.int32), 0, th - 1)
@@ -248,6 +255,7 @@ def render(solids, facing, size, origin, outline=True, overlay=None, up=UP):
                 else:
                     alpha[y0:y1, x0:x1][win] = 0.0
             else:
+                sub[win] = z[win]
                 col[y0:y1, x0:x1][win] = rgb
                 alpha[y0:y1, x0:x1][win] = 0.0 if overlay else 255.0
             fid[y0:y1, x0:x1][win] = k
