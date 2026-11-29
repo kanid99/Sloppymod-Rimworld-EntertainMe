@@ -392,7 +392,7 @@ def shadow_theater_frames(total=10):
 # south edge of its footprint and rises over the tile behind, the way tall
 # furniture does.
 PB_W, PB_H = 160, 320             # north and south, before centring
-PB_SIDE_SQ = 320                  # east and west, before centring
+PB_SIDE_SQ = 320                  # east and west: width, before centring
 # Facing south, the backbox stands up off the back of the footprint and over
 # the tile behind - against the wall, when there is one - the way a tall
 # cabinet does, rather than squeezed inside the footprint in front of it. The
@@ -400,7 +400,10 @@ PB_SIDE_SQ = 320                  # east and west, before centring
 # for it: 160 px to a tile throughout, so the other facings only gain margin.
 PB_S_RISE = 96                    # how far the south backbox rises past the footprint
 PB_SQ = PB_H + PB_S_RISE          # every saved texture, square: drawSize 2.6
-PB_FOOT_Y = 238                   # side-on: the near feet, at the footprint's south edge
+# Side-on the drawing is as tall as the saved square, so the backbox has room
+# above a top face drawn at the camera's real slant.
+PB_SIDE_H = PB_SQ
+PB_FOOT_Y = 286                   # side-on: the near feet, at the footprint's south edge
 PB_METAL = (158, 162, 172, 255)
 PB_CHROME = (212, 214, 222, 255)
 
@@ -438,7 +441,11 @@ PB_NORTH_BOX_BOT = PB_CAB_BOT - 12
 # East/west: the cabinet runs from x 24 to x 298, its top sloping down toward
 # the player, and the backbox's side stands at the back end.
 PB_SIDE_BACK, PB_SIDE_FRONT = 24, 298
-PB_SIDE_DEPTH = 44                # how deep the top face reads, foreshortened
+# How deep the top face reads. RimWorld's camera looks down steeply - a
+# vanilla table's top fills most of its tile - so a cabinet most of a tile
+# wide shows most of that width here. (It was 44, which read as a machine
+# seen nearly side-on, out of place beside the furniture round it.)
+PB_SIDE_DEPTH = 96
 PB_SIDE_BOTTOM = PB_FOOT_Y - 4 - PB_LEG
 PB_SIDE_SLOPE = 8                 # how much higher the back of the cabinet is
 PB_SIDE_TOP = PB_SIDE_BOTTOM - PB_BODY - PB_SIDE_SLOPE - PB_SIDE_DEPTH
@@ -504,17 +511,20 @@ class PinballView:
         if self.facing == "north":
             # Seen from the other end: the player's left is on the right.
             return 136 - v * 112, PB_NORTH_BOX_TOP + 20 - u * (PB_NORTH_BOX_TOP - 10)
-        # East, drawn as is; west goes through a MirrorCanvas, which turns the
-        # player's left from the top of the strip to the bottom unless v is
-        # flipped back here.
-        if self.facing == "west":
+        # Side-on the camera is south of the table. Facing east the player
+        # stands at the east end looking west, so their right hand - the
+        # shooter lane's side - is the far (north) side, the top of the strip;
+        # facing west it is the near side, the bottom. Mirroring the west view
+        # only swaps left and right, so the strip is flipped for east here.
+        if self.facing == "east":
             v = 1.0 - v
         x = PB_SIDE_BOX[1] + 6 + u * 228
         return x, _side_top(x) + 4 + v * (PB_SIDE_DEPTH - 8)
 
     def radii(self, r):
         if self.side:
-            return r * 104, r * 36
+            # Across the playfield, round things foreshorten with the top face.
+            return r * 104, r * (PB_SIDE_DEPTH - 8)
         return r * 112, r * 104
 
     def hidden(self, u, v):
@@ -523,7 +533,7 @@ class PinballView:
 
     def canvas(self):
         if self.side:
-            base = Canvas(PB_SIDE_SQ, PB_SIDE_SQ)
+            base = Canvas(PB_SIDE_SQ, PB_SIDE_H)
         else:
             base = Canvas(PB_W, PB_H + (PB_S_RISE if self.facing == "south" else 0))
         return base, (MirrorCanvas(base) if self.facing == "west" else base)
@@ -782,28 +792,24 @@ def pinball_side(facing, cab, cab_dark, field, accent, accent2, glass, motif):
     gy0, gy1 = PB_SIDE_GLASS
     top = _side_top
     foot = PB_FOOT_Y - 4                   # where the near legs meet the floor
-    far = darker(PB_METAL, 0.62)
-    # The far pair of legs stands further back, so it shows higher up and a
-    # little in from the near pair, and in shade; the near pair is drawn over it.
-    silhouette(c, [
-        ("rect", B + 30, foot - 14, B + 48, foot - 8, 2, darker(far, 0.7)),
-        ("rect", F - 48, foot - 14, F - 30, foot - 8, 2, darker(far, 0.7)),
-        ("poly", [(B + 36, bot - 6), (B + 45, bot - 6), (B + 42, foot - 12), (B + 34, foot - 12)], far),
-        ("poly", [(F - 45, bot - 6), (F - 36, bot - 6), (F - 34, foot - 12), (F - 42, foot - 12)], far),
-    ])
+    # The plunger comes out of the front on the player's right: the far side
+    # facing east, so it shows higher up, the near side facing west.
+    plunger_dy = -(depth - 14) if facing == "east" else 0
+    # The far pair of legs stands a whole cabinet-width back, which at this
+    # slant puts it entirely behind the side panel, so only the near pair shows.
     silhouette(c, [
         ("rect", B, foot - 2, B + 20, foot + 4, 2, darker(PB_METAL, 0.6)),       # leveller feet
         ("rect", F - 20, foot - 2, F, foot + 4, 2, darker(PB_METAL, 0.6)),
         ("poly", [(B + 11, bot - 6), (B + 21, bot - 6), (B + 14, foot), (B + 5, foot)], PB_METAL),
         ("poly", [(F - 21, bot - 6), (F - 11, bot - 6), (F - 5, foot), (F - 14, foot)], PB_METAL),
         ("poly", [(B, top(B)), (F, top(F)), (F, bot), (B, bot)], cab),    # cabinet
-        ("rect", F - 2, bot - 20, F + 10, bot - 15, 1, PB_CHROME),        # shooter rod
-        ("circle", F + 13, bot - 17.5, 6, accent),                         # and its knob
+        ("rect", F - 2, bot - 20 + plunger_dy, F + 10, bot - 15 + plunger_dy, 1, PB_CHROME),   # shooter rod
+        ("circle", F + 13, bot - 17.5 + plunger_dy, 6, accent),                               # and its knob
         ("rect", bx0, PB_SIDE_BOX_TOP, bx1, top(bx1) + depth, 4, cab),    # backbox
     ])
     c.line(B + 13, bot - 2, B + 8, foot - 2, (255, 255, 255, 80), 1.5)    # chrome on the legs
     c.line(F - 14, bot - 2, F - 9, foot - 2, (255, 255, 255, 80), 1.5)
-    c.circle(F + 11, bot - 19.5, 2, (255, 255, 255, 150))
+    c.circle(F + 11, bot - 19.5 + plunger_dy, 2, (255, 255, 255, 150))
 
     # Top face: the playfield under glass, foreshortened, rising to the back.
     rim = darker(cab_dark, 0.55)

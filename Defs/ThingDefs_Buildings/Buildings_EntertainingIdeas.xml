@@ -158,8 +158,8 @@
       <damageData>
         <rectN>(0.35,0.13,0.3,0.74)</rectN>
         <rectS>(0.35,0.01,0.3,0.98)</rectS>
-        <rectE>(0.18,0.38,0.64,0.23)</rectE>
-        <rectW>(0.18,0.38,0.64,0.23)</rectW>
+        <rectE>(0.18,0.41,0.64,0.43)</rectE>
+        <rectW>(0.18,0.41,0.64,0.43)</rectW>
       </damageData>
     </graphicData>
     <size>(1,2)</size>
