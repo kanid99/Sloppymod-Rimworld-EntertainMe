@@ -4684,7 +4684,10 @@ def _build_cocktail():
 
 
 def _build_hologamepod():
-    return {"HologamePod": hologame_pod()}
+    import batch2_3d
+    canvas = _hg_view("south")
+    print("    drawSize/offset", batch2_3d.build_hologame(OUT))
+    return {"HologamePod": canvas}
 
 
 def _build_holotheater():
@@ -4726,9 +4729,20 @@ def _build_bowling():
 
 
 def _build_karaoke():
-    canvas = karaoke_machine()
-    karaoke_frames()
-    return {"KaraokeMachine": canvas}
+    import batch2_3d
+    front, back = Canvas(128, 128), Canvas(128, 128)
+    _karaoke_front(front)
+    _karaoke_back(back)
+    global _karaoke_notes
+    notes = _karaoke_notes
+    _karaoke_notes = lambda *a, **k: None
+    try:
+        south = [_karaoke_frame_south(i) for i in range(6)]
+    finally:
+        _karaoke_notes = notes
+    rising = [_karaoke_frame_north(i) for i in range(6)]
+    print("    drawSize/offset", batch2_3d.build_karaoke(front, back, south, rising, OUT))
+    return {"KaraokeMachine": front}
 
 
 def _build_gravball():
@@ -4738,8 +4752,13 @@ def _build_gravball():
 
 
 def _build_aquarium():
-    canvas = aquarium()
-    aquarium_frames()
+    import batch2_3d
+    canvas = aquarium_view("south")
+    aquarium_frames()           # the flat strips: their glass layer is laid on the model
+    from PIL import Image
+    fronts = [Image.open(os.path.join(OUT, "AquariumLifeSouth_%d.png" % i)).convert("RGBA") for i in range(8)]
+    tops = [batch2_3d._aq_top(i, 8) for i in range(8)]
+    print("    drawSize/offset/glass/top", batch2_3d.build_aquarium(fronts, tops, OUT))
     aquarium_fish_sprites()
     aquarium_fish_profiles()
     return {"Aquarium": canvas}
@@ -4775,7 +4794,9 @@ def _build_pool():
     hand_fill_icon()
     plumbing_icon()
     pool_edge_textures()
-    return {"PoolFilter": pool_filter()}
+    import batch2_3d
+    print("    drawSize/offset", batch2_3d.build_pool_filter(OUT))
+    return {"PoolFilter": _pool_filter_view("south")}
 
 
 def _build_hammock():

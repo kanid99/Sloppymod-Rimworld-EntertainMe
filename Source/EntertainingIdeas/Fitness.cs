@@ -106,6 +106,13 @@ namespace EntertainingIdeas
         /// A point on the south-facing model, turned with the building, as a
         /// world position.
         /// </summary>
+        /// <summary>
+        /// How the textures are drawn (TextureGen fitness.RW_K / RW_Z0):
+        /// heights stand up at HeightK, and the footprint's centre carries
+        /// the model at HeightZ0 tiles up.
+        /// </summary>
+        public const float HeightK = 0.45f, HeightZ0 = 0.6f;
+
         public Vector3 ModelToWorld(Vector3 model)
         {
             float x = model.x, y = model.y;
@@ -116,7 +123,7 @@ namespace EntertainingIdeas
                 case 3: x = model.y; y = -model.x; break;   // west
             }
             Vector3 centre = parent.TrueCenter();
-            return new Vector3(centre.x + x, 0f, centre.z + y + 0.6f * model.z);
+            return new Vector3(centre.x + x, 0f, centre.z + y + HeightK * (model.z - HeightZ0));
         }
 
         /// <summary>
@@ -303,7 +310,7 @@ namespace EntertainingIdeas
 
             Vector3 pivot = exercise != null
                 ? exercise.ModelToWorld(Props.pivot)
-                : parent.TrueCenter() + new Vector3(0f, 0f, 0.6f * Props.pivot.z);
+                : parent.TrueCenter() + new Vector3(0f, 0f, CompExercise.HeightK * (Props.pivot.z - CompExercise.HeightZ0));
             Vector3 at = new Vector3(pivot.x, parent.DrawPos.y + 0.03f, pivot.z - Props.spriteDrop);
             Sprite(i, j).Draw(at, Rot4.North, parent);
 

@@ -19,8 +19,16 @@ import fitness
 from fitness import box, tex_quad, FACINGS
 
 UP = fitness.RW_UP
-# From fitness.fit_canvas; the defs carry drawSize 1.5 and drawOffset 0.3125.
-SIZE, ORIGIN = (192, 192), (96, 136)
+_CANVAS = {}
+
+
+def _canvas(solids):
+    """From fitness.fit_canvas; prints the drawSize and drawOffset the defs carry."""
+    if "fit" not in _CANVAS:
+        size, origin, off, ds = fitness.fit_canvas([solids])
+        print("  cocktail: canvas %dx%d, drawSize %.4g, drawOffset %.4f" % (size[0], size[1], ds, off))
+        _CANVAS["fit"] = (size, origin)
+    return _CANVAS["fit"]
 
 TOP_Z = 0.74                      # the glass, at table height
 SLAB = 0.44                       # half-width of the tabletop
@@ -63,6 +71,7 @@ def model(top_image, trim):
 
 def build(name, flat_canvas, trim, out):
     solids = model(_image(flat_canvas), trim)
+    SIZE, ORIGIN = _canvas(solids)
     for facing in FACINGS:
         fitness.render(solids, facing, SIZE, ORIGIN, up=UP).save(os.path.join(out, "%s_%s.png" % (name, facing)))
     print("  %s_{north,east,south,west}.png  (3D, %dx%d)" % (name, SIZE[0], SIZE[1]))
@@ -71,6 +80,7 @@ def build(name, flat_canvas, trim, out):
 
 def build_strip(solids, stem, frame_canvases, out):
     """Screen frames laid on the tabletop, one strip per facing."""
+    SIZE, ORIGIN = _canvas(solids)
     for i, frame in enumerate(frame_canvases):
         overlay = {"top": _image(frame)}
         for facing in FACINGS:

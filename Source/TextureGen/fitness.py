@@ -298,13 +298,23 @@ def _downsample(rgba, w, h):
 
 
 # RimWorld's projection: the floor at full size, heights standing up at 0.6.
-RW_UP = (0.0, 1.0, 0.6)
+# Measured off vanilla furniture: a table's top fills its footprint with the
+# back edge on the tile's back edge, and its front face and legs hang below,
+# heights drawn at about 0.45. So heights stand up at RW_K, and the footprint
+# carries the model at RW_Z0 tiles up rather than at the floor: a tabletop
+# lies on its own tiles, the feet drop a little below them, and a table
+# against a north wall sits against it instead of climbing it.
+RW_K = 0.45
+RW_Z0 = 0.6
+RW_UP = (0.0, 1.0, RW_K)
 
 
 def fit_canvas(models, pad=10):
     """The smallest square canvas (a multiple of 32 px) that holds every
     model in every facing, and where the footprint's centre goes on it.
-    Returns (size, origin, drawOffset north in tiles, drawSize in tiles)."""
+    Returns (size, origin, drawOffset north in tiles, drawSize in tiles).
+    origin is where the model's (0, 0, 0) lands; the drawOffset already puts
+    the footprint's centre under (0, 0, RW_Z0) instead."""
     big, o = 1024, 512
     top = bottom = side = 0
     for solids in models:
@@ -316,7 +326,7 @@ def fit_canvas(models, pad=10):
                 top, bottom = max(top, o - y0), max(bottom, y1 - o)
     n = 32 * -(-(max(2 * side, top + bottom) + 2 * pad) // 32)
     oy = (n - (top + bottom)) // 2 + top
-    return (n, n), (n // 2, oy), (oy - n / 2.0) / S, n / float(S)
+    return (n, n), (n // 2, oy), (oy - n / 2.0) / S - RW_K * RW_Z0, n / float(S)
 
 
 def _save(img, out, name):
@@ -393,9 +403,8 @@ def build_trampoline(out):
 
 
 # --------------------------------------------------------------------------- 2. punching bag
-# Sizes from fit_canvas, in RimWorld's projection; the defs carry the
-# matching drawSize and drawOffset.
-BAG_CANVAS, BAG_ORIGIN = (288, 288), (144, 217)       # drawSize 2.25, drawOffset 0.5703
+# Canvases come from fit_canvas at build time; each build prints the
+# drawSize and drawOffset the def must carry.
 BAG_PIVOT = (0.0, 0.04, 1.85)      # the arm's tip, in the stand's (south-facing) frame
 BAG_LEN = 1.49                     # pivot to the bag's foot
 BAG_STEP = 0.08                    # sprite grid step at the foot, in tiles
@@ -420,7 +429,14 @@ def bag(dx, dy):
     return [cyl((0.0, 0.0, 0.0), top, 0.015, CHAIN, 6), cyl(foot, top, 0.2, RED)]
 
 
+def _fit(name, models):
+    size, origin, off, ds = fit_canvas(models)
+    print("  %s: canvas %dx%d, drawSize %.4g, drawOffset %.4f" % (name, size[0], size[1], ds, off))
+    return size, origin
+
+
 def build_punching_bag(out):
+    BAG_CANVAS, BAG_ORIGIN = _fit("PunchingBag", [bag_stand()])
     for f in FACINGS:
         _save(render(bag_stand(), f, BAG_CANVAS, BAG_ORIGIN, up=RW_UP), out, "PunchingBagStand_" + f)
     # Facing north the post stands between the camera and the bag.
@@ -435,7 +451,6 @@ def build_punching_bag(out):
 
 
 # --------------------------------------------------------------------------- 3. weight bench
-BENCH_CANVAS, BENCH_ORIGIN = (384, 384), (192, 247)   # drawSize 3, drawOffset 0.4297
 BENCH_FRAMES = 8
 BENCH_LIFT = (0.0, 0.3, 0.7, 1.0, 1.0, 0.7, 0.3, 0.0)
 
@@ -461,6 +476,7 @@ def barbell(lift):
 
 
 def build_weight_bench(out):
+    BENCH_CANVAS, BENCH_ORIGIN = _fit("WeightBench", [bench_frame() + barbell(0.0), bench_frame() + barbell(1.0)])
     for f in FACINGS:
         suffix = _facing_suffix(f)
         _save(render(bench_frame(), f, BENCH_CANVAS, BENCH_ORIGIN, up=RW_UP), out, "WeightBench_" + f)
@@ -472,7 +488,6 @@ def build_weight_bench(out):
 
 
 # --------------------------------------------------------------------------- 4. exercise bike
-BIKE_CANVAS, BIKE_ORIGIN = (224, 224), (112, 148)     # drawSize 1.75, drawOffset 0.2813
 BIKE_FRAMES = 8
 
 
@@ -503,11 +518,12 @@ def exercise_bike(phase=0.0):
 
 
 def build_exercise_bike(out):
+    BIKE_CANVAS, BIKE_ORIGIN = _fit("ExerciseBike", [exercise_bike(i / float(BIKE_FRAMES)) for i in range(BIKE_FRAMES)])
     for f in FACINGS:
         suffix = _facing_suffix(f)
         _save(render(exercise_bike(0.0), f, BIKE_CANVAS, BIKE_ORIGIN, up=RW_UP), out, "ExerciseBike_" + f)
         for i in range(BIKE_FRAMES):
-            _save(render(exercise_bike(i / float(BIKE_FRAMES)), f, BIKE_CANVAS, BIKE_ORIGIN),
+            _save(render(exercise_bike(i / float(BIKE_FRAMES)), f, BIKE_CANVAS, BIKE_ORIGIN, up=RW_UP),
                   out, "ExerciseBikePedal%s_%d" % (suffix, i))
     print("  ExerciseBike_{north,east,south,west} + pedal frames per facing")
 
@@ -515,7 +531,6 @@ def build_exercise_bike(out):
 # --------------------------------------------------------------------------- 5. bouldering wall
 # A 2x1 panel with the crash mat drawn on the row in front, where the
 # climber's interaction cell is.
-WALL_CANVAS, WALL_ORIGIN = (544, 544), (272, 331)     # drawSize 4.25, drawOffset 0.4609
 
 
 def bouldering_wall():
@@ -543,6 +558,7 @@ def bouldering_wall():
 
 
 def build_bouldering_wall(out):
+    WALL_CANVAS, WALL_ORIGIN = _fit("BoulderingWall", [bouldering_wall()])
     for f in FACINGS:
         _save(render(bouldering_wall(), f, WALL_CANVAS, WALL_ORIGIN, up=RW_UP), out, "BoulderingWall_" + f)
     print("  BoulderingWall_{north,east,south,west}  (%dx%d)" % WALL_CANVAS)

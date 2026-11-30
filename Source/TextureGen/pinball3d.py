@@ -24,14 +24,19 @@ from PIL import Image
 import fitness
 from fitness import box, tex_quad, FACINGS
 
-SIZE = (416, 416)                 # fitness.S (128) px a tile: drawSize 3.25
-# RimWorld's projection: the floor at full size, heights standing up on it at
-# 0.6. Facing south a pinball's backbox rises well over the tile behind, so
-# the texture is drawn 0.5859 of a tile north of the footprint (drawOffset)
-# and the footprint's centre sits that much below the middle of the square.
-# Both from fitness.fit_canvas.
+# The canvas comes from fitness.fit_canvas (RimWorld's projection: see
+# fitness.RW_K); build() prints the drawSize and drawOffset the defs carry.
 UP = fitness.RW_UP
-ORIGIN = (208, 283)
+_CANVAS = {}
+
+
+def _canvas(solids):
+    if "fit" not in _CANVAS:
+        size, origin, off, ds = fitness.fit_canvas([solids])
+        print("  pinball: canvas %dx%d, drawSize %.4g, drawOffset %.4f" % (size[0], size[1], ds, off))
+        _CANVAS["fit"] = (size, origin)
+    return _CANVAS["fit"]
+
 
 HALF_W = 0.47                     # the cabinet, nearly a tile wide
 FRONT_Y, BACK_Y = -0.95, 0.72
@@ -116,6 +121,7 @@ def model(colours, pictures):
 def build(name, colours, south_canvas, out):
     """All four facings of one table."""
     solids = model(colours, _crops(_image(south_canvas)))
+    SIZE, ORIGIN = _canvas(solids)
     for facing in FACINGS:
         fitness.render(solids, facing, SIZE, ORIGIN, up=UP).save(os.path.join(out, "%s_%s.png" % (name, facing)))
     print("  %s_{north,east,south,west}.png  (3D, %dx%d)" % (name, SIZE[0], SIZE[1]))
@@ -124,6 +130,7 @@ def build(name, colours, south_canvas, out):
 def build_frames(colours, south_canvas, frame_canvases, stems, out):
     """The play animation for every facing, from face-on frames."""
     solids = model(colours, _crops(_image(south_canvas)))
+    SIZE, ORIGIN = _canvas(solids)
     for i, frame in enumerate(frame_canvases):
         pieces = _crops(_image(frame))
         overlay = {"field": pieces["field"], "glass": pieces["glass"]}
