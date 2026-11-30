@@ -501,15 +501,16 @@
       <graphicClass>Graphic_Multi</graphicClass>
       <!-- Matched to vanilla's armchair, which a massage chair should not look
            like a child's version of. -->
-      <drawSize>(1.3,1.3)</drawSize>
+      <drawSize>(1.75,1.75)</drawSize>
+      <drawOffset>(0,0,-0.0044)</drawOffset>
       <shadowData>
         <volume>(0.7,0.4,0.75)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.15,0.1,0.7,0.82)</rectN>
-        <rectS>(0.15,0.1,0.7,0.82)</rectS>
-        <rectE>(0.1,0.15,0.82,0.7)</rectE>
-        <rectW>(0.1,0.15,0.82,0.7)</rectW>
+        <rectN>(0.23,0.20,0.53,0.48)</rectN>
+        <rectS>(0.23,0.08,0.53,0.83)</rectS>
+        <rectE>(0.20,0.10,0.59,0.69)</rectE>
+        <rectW>(0.21,0.10,0.59,0.69)</rectW>
       </damageData>
     </graphicData>
     <rotatable>true</rotatable>
@@ -555,7 +556,7 @@
         <framePath>EntertainingIdeas/Buildings/MassageChairRollers</framePath>
         <frameCount>8</frameCount>
         <ticksPerFrame>7</ticksPerFrame>
-        <drawSize>(1.3,1.3)</drawSize>
+        <drawSize>(1.75,1.75)</drawSize>
         <!-- Drawn for each view: up the raked backrest side-on, and only the
              arm vibration from behind, where the rollers cannot be seen. -->
         <perFacing>true</perFacing>
@@ -1083,7 +1084,8 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/SoakingTub</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.15,1.15)</drawSize>
+      <drawSize>(2,2)</drawSize>
+      <drawOffset>(0,0,-0.0356)</drawOffset>
       <shadowData>
         <volume>(0.8,0.4,0.8)</volume>
       </shadowData>
@@ -1153,7 +1155,7 @@
         <perFacing>true</perFacing>
         <frameCount>6</frameCount>
         <ticksPerFrame>16</ticksPerFrame>
-        <drawSize>(1.15,1.15)</drawSize>
+        <drawSize>(2,2)</drawSize>
         <!-- This is the waterline that hides an occupant's lower half, not the
              tub's own water. Drawn with nobody in the tub it reads as a tub
              that is only half full, so it waits for a bather. -->
@@ -1172,7 +1174,7 @@
         <rippleInterval>40</rippleInterval>
         <radius>0.32</radius>
         <!-- The water sits up at the rim, seen as an ellipse. -->
-        <surfaceOffset>(0,0,0.07)</surfaceOffset>
+        <surfaceOffset>(0,0,-0.04)</surfaceOffset>
         <surfaceSquash>0.7</surfaceSquash>
         <requireFuel>true</requireFuel>
       </li>
@@ -1189,7 +1191,8 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/SoakingTubElectric</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1.15,1.15)</drawSize>
+      <drawSize>(1.5,1.5)</drawSize>
+      <drawOffset>(0,0,-0.1684)</drawOffset>
       <shadowData>
         <volume>(0.8,0.4,0.8)</volume>
       </shadowData>
@@ -1251,7 +1254,7 @@
         <perFacing>true</perFacing>
         <frameCount>6</frameCount>
         <ticksPerFrame>16</ticksPerFrame>
-        <drawSize>(1.15,1.15)</drawSize>
+        <drawSize>(1.5,1.5)</drawSize>
         <!-- This is the waterline that hides an occupant's lower half, not the
              tub's own water. Drawn with nobody in the tub it reads as a tub
              that is only half full, so it waits for a bather. -->
@@ -1268,7 +1271,7 @@
         <rippleInterval>40</rippleInterval>
         <radius>0.32</radius>
         <!-- The water sits up at the rim, seen as an ellipse. -->
-        <surfaceOffset>(0,0,0.07)</surfaceOffset>
+        <surfaceOffset>(0,0,-0.04)</surfaceOffset>
         <surfaceSquash>0.7</surfaceSquash>
         <requirePower>true</requirePower>
       </li>
@@ -1976,15 +1979,16 @@
       <texPath>EntertainingIdeas/Buildings/Hammock</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <!-- 0.3 of a tile past each end, so the cords reach a column's face. -->
-      <drawSize>(1,2.6)</drawSize>
+      <drawSize>(3,3)</drawSize>
+      <drawOffset>(0,0,0.1597)</drawOffset>
       <shadowData>
         <volume>(0.6,0.25,1.5)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.15,0.25,0.7,0.5)</rectN>
-        <rectS>(0.15,0.25,0.7,0.5)</rectS>
-        <rectE>(0.25,0.15,0.5,0.7)</rectE>
-        <rectW>(0.25,0.15,0.5,0.7)</rectW>
+        <rectN>(0.38,0.06,0.25,0.87)</rectN>
+        <rectS>(0.38,0.06,0.25,0.87)</rectS>
+        <rectE>(0.07,0.30,0.87,0.25)</rectE>
+        <rectW>(0.07,0.30,0.87,0.25)</rectW>
       </damageData>
     </graphicData>
     <size>(1,2)</size>
@@ -2399,7 +2403,8 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/StorytellerStump</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1,1)</drawSize>
+      <drawSize>(1.5,1.5)</drawSize>
+      <drawOffset>(0,0,-0.2466)</drawOffset>
       <damageData>
         <rect>(0.15,0.1,0.7,0.8)</rect>
       </damageData>

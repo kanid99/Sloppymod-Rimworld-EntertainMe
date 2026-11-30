@@ -4703,16 +4703,18 @@ def _build_vistapanel():
 
 
 def _build_massagechair():
-    canvas = massage_chair()
-    massage_chair_frames()
+    import batch3_3d
+    canvas = massage_chair()          # the flat drawing, kept for the look sheet
+    print("    drawSize/offset", batch3_3d.build_massage_chair(OUT))
     return {"MassageChair": canvas}
 
 
 def _build_soakingtub():
-    canvas = soaking_tub()
-    electric = soaking_tub("SoakingTubElectric", electric=True)
-    soaking_tub_water_frames()
-    soaking_tub_water_frames("SoakingTubElectricWater", electric=True)
+    import batch3_3d
+    canvas = soaking_tub_view("south")
+    electric = soaking_tub_view("south", electric=True)
+    print("    drawSize/offset/surface", batch3_3d.build_soaking_tub("SoakingTub", "SoakingTubWater", False, OUT))
+    print("    drawSize/offset/surface", batch3_3d.build_soaking_tub("SoakingTubElectric", "SoakingTubElectricWater", True, OUT))
     return {"SoakingTub": canvas, "SoakingTubElectric": electric}
 
 
@@ -4800,7 +4802,9 @@ def _build_pool():
 
 
 def _build_hammock():
-    return {"Hammock": hammock()}
+    import batch3_3d
+    print("    drawSize/offset", batch3_3d.build_hammock(OUT))
+    return {}
 
 
 def _build_cornhole():
@@ -5322,7 +5326,9 @@ def storyteller_smoke_frames(total=STORY_FRAMES):
 
 
 def _build_storyteller():
-    made = {"StorytellerStump": storyteller_stump()}
+    import batch3_3d
+    made = {"StorytellerStump": _stump_view("south")}
+    print("    drawSize/offset", batch3_3d.build_stump(OUT))
     storyteller_smoke_frames()
     return made
 
