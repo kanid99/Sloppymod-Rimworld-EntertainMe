@@ -79,6 +79,7 @@ class Solid:
         self.color = color
         self.tex = None          # textured quads only: see tex_quad
         self.tag = None
+        self.smooth = None       # solids sharing a value draw no edge tint between their faces
 
 
 def tex_quad(tl, tr, br, bl, image, tag=None):
@@ -179,9 +180,9 @@ def _faces(solids, facing, view=VIEW):
             if s.tex is not None:
                 light = _shade((200, 200, 200, 255), n)[0] / 200.0
                 uvs = [(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)]
-                out.append((pts, (s.tex, uvs, light, s.tag)))
+                out.append((pts, (s.tex, uvs, light, s.tag), s.smooth))
             else:
-                out.append((pts, _shade(s.color, n)))
+                out.append((pts, _shade(s.color, n), s.smooth))
     return out
 
 
@@ -206,7 +207,7 @@ def render(solids, facing, size, origin, outline=True, overlay=None, up=UP):
     zb = np.full((H, W), -1e9, np.float32)
     fid = np.full((H, W), -1, np.int32)
     overlay = {k: np.asarray(v.convert("RGBA"), np.float32) for k, v in (overlay or {}).items()}
-    for k, (pts, rgb) in enumerate(_faces(solids, facing, view)):
+    for k, (pts, rgb, smooth) in enumerate(_faces(solids, facing, view)):
         p2 = np.array([((ox + p[0] * S) * SS, (oy - (up[1] * p[1] + up[2] * p[2]) * S) * SS) for p in pts], np.float32)
         dz = np.array([_dot(p, view) for p in pts], np.float32)
         for t in range(1, len(p2) - 1):
@@ -258,7 +259,7 @@ def render(solids, facing, size, origin, outline=True, overlay=None, up=UP):
                 sub[win] = z[win]
                 col[y0:y1, x0:x1][win] = rgb
                 alpha[y0:y1, x0:x1][win] = 0.0 if overlay else 255.0
-            fid[y0:y1, x0:x1][win] = k
+            fid[y0:y1, x0:x1][win] = k if smooth is None else 10000000 + smooth
     if overlay:
         rgba = np.zeros((H, W, 4), np.float32)
         rgba[..., :3] = col
@@ -395,11 +396,73 @@ def trampoline(sag=0.0):
     return c
 
 
+# The trampoline in 3D: a padded ring on six legs, the mat a shallow dish
+# that dips when someone lands. TRAMP_MAT_Z is where the jumper stands: the
+# def's bodyAt z is this.
+TRAMP_R = 1.36                     # the pad's outer edge
+TRAMP_PAD = 0.22
+TRAMP_TOP = 0.46                   # top of the pad
+TRAMP_MAT_Z = 0.42
+TRAMP_DIP = 0.12                   # how far the middle sinks on a landing
+
+
+def _ring_slab(r0, r1, z0, z1, colour, n=32, shade=None, dz0=0.0, dz1=0.0):
+    """A flat annulus as n thin slabs, its inner edge dz0 and outer dz1 lower."""
+    out = []
+    for i in range(n):
+        a, b = 2 * math.pi * i / n, 2 * math.pi * (i + 1) / n
+        quad = [(r1, a, dz1), (r1, b, dz1), (r0, b, dz0), (r0, a, dz0)]
+        pts = [(r * math.cos(t), r * math.sin(t)) for r, t, _ in quad]
+        drops = [d for _, _, d in quad]
+        col = colour if (shade is None or i % 2 == 0) else shade
+        out.append(hexa([(x, y, z0 - d) for (x, y), d in zip(pts, drops)] +
+                        [(x, y, z1 - d) for (x, y), d in zip(pts, drops)], col))
+    return out
+
+
+def trampoline_model(sag=0.0):
+    s = []
+    leg = T_STEEL
+    for k in range(6):                                                      # W legs
+        a = math.radians(k * 60 + 30)
+        for da in (-0.09, 0.09):
+            top = (math.cos(a + da) * (TRAMP_R - 0.08), math.sin(a + da) * (TRAMP_R - 0.08), TRAMP_TOP - 0.10)
+            foot = (math.cos(a) * (TRAMP_R - 0.02), math.sin(a) * (TRAMP_R - 0.02), 0.0)
+            s.append(rod(top, foot, 0.022, leg))
+        s.append(cyl((math.cos(a) * (TRAMP_R - 0.02), math.sin(a) * (TRAMP_R - 0.02), 0.0),
+                     (math.cos(a) * (TRAMP_R - 0.02), math.sin(a) * (TRAMP_R - 0.02), 0.03), 0.05, STEEL_DK, 8))
+    # The steel ring under the pad, and the padded cover over it.
+    s += _ring_slab(TRAMP_R - 0.10, TRAMP_R - 0.02, TRAMP_TOP - 0.13, TRAMP_TOP - 0.08, STEEL_DK, 32)
+    s += _ring_slab(TRAMP_R - TRAMP_PAD, TRAMP_R, TRAMP_TOP - 0.06, TRAMP_TOP, T_PADC, 32, _t_darker(T_PADC, 0.88))
+    # The mat: rings sinking toward the middle as it dips, the target in red.
+    inner = TRAMP_R - TRAMP_PAD
+    n = 12
+    mat = []
+    for k in range(n):
+        r1, r0 = inner * (1 - k / float(n)), inner * (1 - (k + 1) / float(n))
+
+        def drop(r):
+            return sag * TRAMP_DIP * (1 - (r / inner) ** 2)
+        col = (210, 70, 60, 255) if k in (n - 3, n - 1) else T_MAT
+        mat += _ring_slab(max(r0, 0.001), r1, TRAMP_MAT_Z - 0.01, TRAMP_MAT_Z, col, 32, None, drop(r0), drop(r1))
+    for m in mat:
+        m.smooth = 1                     # one sheet: no facet lines across it
+    return s + mat
+
+
 def build_trampoline(out):
-    trampoline(0.0).save(os.path.join(out, "Trampoline.png"))
+    base = trampoline_model(0.0)
+    size, origin = _fit("Trampoline", [base, trampoline_model(1.0)])
+    img = render(base, "south", size, origin, up=RW_UP)
+    img.save(os.path.join(out, "Trampoline.png"))
+    import numpy as np
+    b = np.asarray(img, np.int16)
     for i, sag in enumerate(TRAMP_SAG):
-        trampoline(sag).save(os.path.join(out, "TrampolineBounce_%d.png" % i))
-    print("  Trampoline.png + TrampolineBounce_0..%d  (%dx%d)" % (TRAMP_FRAMES - 1, TRAMP_W, TRAMP_W))
+        f = np.asarray(render(trampoline_model(sag), "south", size, origin, up=RW_UP), np.int16)
+        keep = f.copy()
+        keep[np.abs(f - b).max(axis=2) <= 6] = 0                     # only what the dip changes
+        Image.fromarray(keep.astype(np.uint8), "RGBA").save(os.path.join(out, "TrampolineBounce_%d.png" % i))
+    print("  Trampoline.png + TrampolineBounce_0..%d  (3D, %dx%d)" % (TRAMP_FRAMES - 1, size[0], size[1]))
 
 
 # --------------------------------------------------------------------------- 2. punching bag

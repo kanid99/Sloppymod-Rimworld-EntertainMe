@@ -2940,9 +2940,10 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/Trampoline</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(3,3)</drawSize>
+      <drawSize>(3.25,3.25)</drawSize>
+      <drawOffset>(0,0,-0.1841)</drawOffset>
       <damageData>
-        <rect>(0.1,0.1,2.8,2.8)</rect>
+        <rect>(0.27,0.17,2.70,2.93)</rect>
       </damageData>
     </graphicData>
     <size>(3,3)</size>
@@ -2968,8 +2969,9 @@
       <li Class="EntertainingIdeas.CompProperties_Exercise">
         <motion>Bounce</motion>
         <onBuilding>true</onBuilding>
-        <!-- The mat's centre, drawn a little above the middle of the picture. -->
-        <bodyAt>(0,0,0.21)</bodyAt>
+        <!-- The mat's centre, at the mat's height on the 3D model
+             (TextureGen fitness.TRAMP_MAT_Z). -->
+        <bodyAt>(0,0,0.42)</bodyAt>
         <bounceTicks>64</bounceTicks>
         <bounceHeight>0.55</bounceHeight>
         <bruiseChance>0.01</bruiseChance>
@@ -2981,7 +2983,7 @@
         <framePath>EntertainingIdeas/Buildings/TrampolineBounce</framePath>
         <frameCount>8</frameCount>
         <ticksPerFrame>8</ticksPerFrame>
-        <drawSize>(3,3)</drawSize>
+        <drawSize>(3.25,3.25)</drawSize>
         <altitudeOffset>0.01</altitudeOffset>
         <playJobs>
           <li>EI_Exercise_Trampoline</li>
