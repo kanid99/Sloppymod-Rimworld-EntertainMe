@@ -138,6 +138,14 @@ namespace EntertainingIdeas
         public int recheckInterval = 30;
         /// <summary>One colour per player, in the order they are listed.</summary>
         public List<ColorInt> sackColours = new List<ColorInt>();
+        /// <summary>
+        /// The board's top on its 3D-rendered texture (TextureGen's model):
+        /// its height at the near, low end and at the raised hole end, and
+        /// half its length. Sacks land on that slope.
+        /// </summary>
+        public float boardLow = 0.07f;
+        public float boardHigh = 0.36f;
+        public float boardHalfLength = 0.9f;
 
         public CompProperties_CornholeGame()
         {
@@ -268,29 +276,17 @@ namespace EntertainingIdeas
         protected virtual Vector3 LandingFor(int throwIndex)
         {
             Rand.PushState(parent.thingIDNumber + throwIndex * 31);
-            Vector3 spot = parent.DrawPos;
-            float across = Rand.Range(-0.3f, 0.3f);
+            float across = Rand.Range(-0.28f, 0.28f);
             float along = Rand.Range(-0.34f, 0.26f);     // + toward the raised, hole end
             Rand.PopState();
-            if (!parent.Rotation.IsHorizontal)
-            {
-                spot.x += across;
-                spot.z += parent.Rotation == Rot4.North ? -along : along;
-                return spot;
-            }
-            // Side-on the board's top is a slanted strip, higher at the hole
-            // end and about half a tile deep as it reads - the same strip the
-            // east and west textures draw - so the sack lands on it rather
-            // than in the air beside it.
-            spot.x += parent.Rotation == Rot4.East ? -along : along;
-            spot.z += along * SideSlope + across * SideDepthShare;
+            // On the board's sloping top, wherever the texture shows it for
+            // this facing.
+            float h = Mathf.Max(0.01f, Props.boardHalfLength);
+            float z = Mathf.Lerp(Props.boardLow, Props.boardHigh, (along + h) / (2f * h));
+            Vector3 spot = CompExercise.ModelToWorld(parent, new Vector3(across, along, z));
+            spot.y = parent.DrawPos.y;
             return spot;
         }
-
-        /// <summary>How much higher the side-on top reads per tile toward the hole end.</summary>
-        private const float SideSlope = 0.13f;
-        /// <summary>The side-on top's depth as a share of the board's width.</summary>
-        private const float SideDepthShare = 0.8f;
 
         /// <summary>
         /// Whether an earlier throw is still lying on the board. Cornhole just

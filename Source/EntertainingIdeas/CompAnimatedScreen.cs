@@ -65,6 +65,14 @@ namespace EntertainingIdeas
         /// </summary>
         public bool perFacing = false;
         /// <summary>
+        /// For an overlay that is not a full picture of the building (a ball
+        /// over a court): the model height it is drawn at, from the footprint's
+        /// centre and lifted as the 3D-rendered textures lift heights
+        /// (CompExercise.HeightK / HeightZ0), instead of following the
+        /// graphic's draw offset. Below zero (the default) follows the offset.
+        /// </summary>
+        public float surfaceHeight = -1f;
+        /// <summary>
         /// Draw above pawns instead of on the building. Used to hide the lower
         /// half of whoever is in a soaking tub.
         ///
@@ -265,8 +273,15 @@ namespace EntertainingIdeas
             // Carries the def's own draw offset, so a screen mounted off its
             // cell (a wall panel) animates where its frame actually is.
             GraphicData data = parent.def.graphicData;
-            Vector3 drawPos = parent.DrawPos
-                + (data == null ? Vector3.zero : data.DrawOffsetForRot(parent.Rotation));
+            Vector3 drawPos = parent.DrawPos;
+            if (Props.surfaceHeight >= 0f)
+            {
+                drawPos.z += CompExercise.HeightK * (Props.surfaceHeight - CompExercise.HeightZ0);
+            }
+            else if (data != null)
+            {
+                drawPos += data.DrawOffsetForRot(parent.Rotation);
+            }
             drawPos.y = Props.drawOverPawns
                 ? AltitudeLayer.MoteOverhead.AltitudeFor() + Props.altitudeOffset
                 : drawPos.y + Props.altitudeOffset;

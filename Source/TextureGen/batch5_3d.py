@@ -256,3 +256,260 @@ def build_four(out, total=16):
         os.remove(os.path.join(out, "FourInARowDiscs_%d.png" % i))
     print("  FourInARow + FourInARowDiscs{Facing} frames  (3D, %dx%d)" % size)
     return ds, off
+
+
+def _keep_changes(frame, base, tol=6):
+    """A frame drawn over the base only needs what differs from it: the rest
+    is made transparent, which keeps the strips small."""
+    import numpy as np
+    f = np.asarray(frame, np.int16)
+    b = np.asarray(base, np.int16)
+    same = (np.abs(f - b).max(axis=2) <= tol)
+    out = f.copy()
+    out[same] = 0
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
+
+
+def sphere(c, r, colour, n=8):
+    from batch4_3d import sphere as _s
+    return _s(c, r, colour, n)
+
+
+# --------------------------------------------------------------------------- cornhole
+CH_HX, CH_HY = 0.34, 0.90       # the board's deck
+CH_LOW, CH_HIGH = 0.07, 0.36    # its top at the near and the hole end
+CH_HOLE_Y, CH_HOLE_R = 0.58, 0.11
+
+
+def ch_top_z(y):
+    return CH_LOW + (CH_HIGH - CH_LOW) * (y + CH_HY) / (2 * CH_HY)
+
+
+def _ch_deck():
+    import generate_textures as g
+    c = g.Canvas(176, 464)
+    for k in range(24):                                   # paler toward the raised end
+        t = k / 23.0
+        shade = tuple(int(g.CH_PLANK_LT[i] + (g.CH_PLANK_DK[i] - g.CH_PLANK_LT[i]) * t * 0.7) for i in range(3))
+        c.rect(0, k * 464 / 24.0, 176, (k + 1) * 464 / 24.0 + 1, shade + (255,))
+    for k in range(1, 5):
+        c.line(k * 35.2, 4, k * 35.2, 460, g.CH_SEAM, 2.0)
+    hy = (CH_HY - CH_HOLE_Y) / (2 * CH_HY) * 464
+    hr = CH_HOLE_R / (2 * CH_HX) * 176
+    c.circle(88, hy, hr + 3, g.CH_PLANK_DK)
+    c.circle(88, hy, hr, (34, 28, 22, 255))
+    c.circle(88, hy - 2, hr * 0.75, (20, 16, 12, 255))
+    return _image(c)
+
+
+def cornhole_model():
+    import generate_textures as g
+    dk = g.CH_PLANK_DK
+    s = []
+    t = 0.04
+    y0, y1 = -CH_HY, CH_HY
+    s.append(hexa([(-CH_HX, y0, CH_LOW - t), (CH_HX, y0, CH_LOW - t), (CH_HX, y1, CH_HIGH - t), (-CH_HX, y1, CH_HIGH - t),
+                   (-CH_HX, y0, CH_LOW), (CH_HX, y0, CH_LOW), (CH_HX, y1, CH_HIGH), (-CH_HX, y1, CH_HIGH)], g.CH_PLANK))
+    # Side rails down to the floor at the low end, deeper toward the high one.
+    for sx in (-1, 1):
+        x0, x1 = (CH_HX - 0.03, CH_HX) if sx > 0 else (-CH_HX, -CH_HX + 0.03)
+        s.append(hexa([(x0, y0, 0.0), (x1, y0, 0.0), (x1, y1, CH_HIGH - 0.16), (x0, y1, CH_HIGH - 0.16),
+                       (x0, y0, CH_LOW - t), (x1, y0, CH_LOW - t), (x1, y1, CH_HIGH - t), (x0, y1, CH_HIGH - t)], dk))
+    s.append(box(-CH_HX, CH_HX, y1 - 0.03, y1, CH_HIGH - 0.16, CH_HIGH - t, dk))      # the raised end's face
+    for sx in (-1, 1):                                                                # folding legs
+        x = sx * (CH_HX - 0.06)
+        s.append(rod((x, y1 - 0.10, CH_HIGH - 0.10), (x, y1 - 0.02, 0.0), 0.022, D(dk, 0.85)))
+    s.append(tex_quad((-CH_HX, y1, CH_HIGH + 0.002), (CH_HX, y1, CH_HIGH + 0.002),
+                      (CH_HX, y0, CH_LOW + 0.002), (-CH_HX, y0, CH_LOW + 0.002), _ch_deck(), "deck"))
+    return s
+
+
+def build_cornhole(out):
+    solids = cornhole_model()
+    size, origin, off, ds = _fit([solids])
+    _render_set(solids, "CornholeBoard", size, origin, out)
+    print("  CornholeBoard_{north,east,south,west}.png  (3D, %dx%d)" % size)
+    return ds, off
+
+
+# --------------------------------------------------------------------------- lanes
+LN_HY = 3.46
+LN_Z = 0.10                     # the lane's surface
+LN_W = 0.31                     # half the lane's width
+LN_PIN_H = 0.32                 # a little larger than life, so they read from above
+LN_BALL_R = 0.065
+LN_DECK_Y = 2.55                # the head pin's spot
+LN_FOUL_Y = -2.6
+
+
+def _deck_y(modern):
+    """The head pin's spot: the bowling deck sits clear of the pinsetter."""
+    return LN_DECK_Y - (0.30 if modern else 0.0)
+
+
+def _lane_picture(modern):
+    import generate_textures as g
+    pal = g.LANE_MODERN if modern else g.LANE_RUSTIC
+    W, H = 160, 1772                                  # 2 * LN_W by 2 * LN_HY, at 256 px a tile
+    k = H / (2 * LN_HY)
+    c = g.Canvas(W, H)
+    c.rect(0, 0, W, H, pal["lane"])
+    for x in range(10, W, 13):
+        c.line(x, 0, x, H, pal["plank"], 1.6)
+
+    def Y(y):
+        return (LN_HY - y) * k
+    d = _deck_y(modern) - 0.25
+    c.rect(0, 0, W, Y(d), pal["deck"])
+    c.line(0, Y(d), W, Y(d), (120, 88, 54, 190), 3)
+    c.line(0, Y(LN_FOUL_Y), W, Y(LN_FOUL_Y), pal["foul"], 5)
+    if modern:
+        for i, ax in enumerate((28, 54, 80, 106, 132)):                   # aiming arrows
+            y = Y(-1.6) - (2 - abs(i - 2)) * 14
+            c.poly([(ax, y - 14), (ax - 8, y + 6), (ax + 8, y + 6)], (188, 146, 92, 220))
+        for dx in (28, 54, 80, 106, 132):                                   # approach dots
+            c.circle(dx, Y(-3.0), 4, (150, 120, 80, 220))
+    return _image(c)
+
+
+def _pin_spots(modern):
+    if modern:
+        across, rows = 0.17, ((0.0,), (-0.5, 0.5), (-1, 0, 1), (-1.5, -0.5, 0.5, 1.5))
+        step = 0.15
+    else:                                             # skittles: a diamond of nine
+        across, rows = 0.15, ((0.0,), (-0.5, 0.5), (-1, 0, 1), (-0.5, 0.5), (0.0,))
+        step = 0.13
+    out = []
+    for r, xs in enumerate(rows):
+        for k, a in enumerate(xs):
+            out.append((a * across, _deck_y(modern) + r * step, r, k))
+    return out
+
+
+PIN_PROFILE = [(0, 0.34), (0.1, 0.5), (0.3, 0.46), (0.52, 0.26), (0.62, 0.2), (0.72, 0.26),
+               (0.86, 0.3), (0.97, 0.22), (1.0, 0.0)]
+
+
+def pin(foot, axis):
+    """A turned pin standing on foot along the unit axis (straight up, or
+    tipped over), with two red bands at its neck."""
+    white, red = (240, 236, 226, 255), (196, 62, 54, 255)
+    s = []
+    R = 0.11
+    pts = [(tuple(foot[k] + axis[k] * t * LN_PIN_H for k in range(3)), r * R) for t, r in PIN_PROFILE]
+    for i, ((p0, r0), (p1, r1)) in enumerate(zip(pts, pts[1:])):
+        s.append(cyl(p0, p1, max(r0, 0.004), red if i in (5,) else white, 10, r1=max(r1, 0.004),
+                     level_caps=False))
+    return s
+
+
+def lane_model(modern, phase=None):
+    """The lane; phase None stands the pins up with the ball at the bowler's
+    end, a number rolls the ball down and, past 0.72, scatters the pins."""
+    import generate_textures as g
+    pal = g.LANE_MODERN if modern else g.LANE_RUSTIC
+    frame, gutter = pal["frame"], pal["gutter"]
+    s = [box(-0.46, 0.46, -LN_HY, LN_HY, 0.0, LN_Z - 0.04, D(frame, 0.85))]
+    s.append(box(-LN_W, LN_W, -LN_HY, LN_HY, LN_Z - 0.04, LN_Z, pal["lane"]))
+    for sx in (-1, 1):
+        a, b = (LN_W, 0.41) if sx > 0 else (-0.41, -LN_W)
+        s.append(box(a, b, -LN_HY, LN_HY, LN_Z - 0.07, LN_Z - 0.04, gutter))            # gutters
+        a, b = (0.41, 0.46) if sx > 0 else (-0.46, -0.41)
+        s.append(box(a, b, -LN_HY, LN_HY, LN_Z - 0.04, LN_Z + 0.03, frame))             # rails
+    s.append(tex_quad((-LN_W, LN_HY, LN_Z + 0.001), (LN_W, LN_HY, LN_Z + 0.001),
+                      (LN_W, -LN_HY, LN_Z + 0.001), (-LN_W, -LN_HY, LN_Z + 0.001), _lane_picture(modern), "lane"))
+    if modern:
+        housing = (24, 26, 36, 255)
+        s.append(box(-0.46, 0.46, LN_HY - 0.40, LN_HY, 0.0, 0.62, housing))           # the pinsetter
+        s.append(box(-0.46, 0.46, LN_HY - 0.50, LN_HY - 0.40, 0.40, 0.62, housing))
+        for k in range(4):
+            x = -0.27 + k * 0.18
+            s.append(box(x - 0.03, x + 0.03, LN_HY - 0.505, LN_HY - 0.50, 0.50, 0.56, (120, 200, 210, 255)))
+        s.append(box(0.41, 0.46, -2.4, 2.2, LN_Z + 0.03, LN_Z + 0.07, (58, 64, 84, 255)))      # ball return
+    else:
+        s.append(box(-0.46, 0.46, LN_HY - 0.06, LN_HY, 0.0, 0.42, D(frame, 0.9)))         # a backstop
+    # The pins.
+    shove = 0.0 if phase is None or phase <= 0.72 else (phase - 0.72) / 0.28
+    for x, y, r, k in _pin_spots(modern):
+        ang = r * 1.7 + k * 2.3
+        fx, fy = x + math.cos(ang) * 0.12 * shove, y + 0.10 * shove + math.sin(ang) * 0.08 * shove
+        fx = max(-LN_W + 0.04, min(LN_W - 0.04, fx))
+        tilt = (1.0 if (r + k) % 2 else -1.0) * min(1.0, shove * 1.3) * math.pi / 2 * 0.95
+        hx, hy = math.cos(ang), 0.6 + 0.4 * abs(math.sin(ang))      # mostly away from the bowler
+        hn = math.hypot(hx, hy)
+        st = abs(math.sin(tilt))
+        axis = (hx / hn * st * (1 if tilt >= 0 else -1), hy / hn * st, math.cos(tilt))
+        lift = 0.04 * abs(math.sin(tilt))
+        s += pin((fx, fy, LN_Z + lift), axis)
+    # The ball.
+    if phase is None:
+        by, bx = -3.1, 0.0
+    else:
+        u = min(1.0, phase / 0.72)
+        by = -3.1 + u * (_deck_y(modern) - 0.12 + 3.1)
+        bx = 0.08 * math.sin(phase * 5)
+    s.append(sphere((bx, by, LN_Z + LN_BALL_R), LN_BALL_R, pal["ball"], 8))
+    return s
+
+
+def build_lane(name, roll_name, modern, out, total=6):
+    base = lane_model(modern)
+    frames = [lane_model(modern, float(i) / (total - 1)) for i in range(total)]
+    size, origin, off, ds = _fit([base, frames[-1]])
+    renders = {}
+    for f in FACINGS:
+        img = fitness.render(base, f, size, origin, up=RW_UP)
+        img.save(os.path.join(out, "%s_%s.png" % (name, f)))
+        renders[f] = img
+    for i, solids in enumerate(frames):
+        for f in FACINGS:
+            img = fitness.render(solids, f, size, origin, up=RW_UP)
+            _keep_changes(img, renders[f]).save(os.path.join(out, "%s%s_%d.png" % (roll_name, f.capitalize(), i)))
+    print("  %s + %s frames  (3D, %dx%d)" % (name, roll_name, size[0], size[1]))
+    return ds, off
+
+
+# --------------------------------------------------------------------------- gravball
+def _gb_floor():
+    import generate_textures as g
+    c = g.Canvas(384, 384)
+    mid = 192
+    c.rect(0, 0, 384, 384, (26, 30, 46, 255))
+    c.frame(4, 4, 380, 380, (92, 214, 226, 90), 3, 12)
+    for k in range(1, 4):
+        c.line(k * 96, 6, k * 96, 378, (72, 90, 120, 60), 2)
+        c.line(6, k * 96, 378, k * 96, (72, 90, 120, 60), 2)
+    c.ring(mid, mid, 96, 92, (104, 224, 232, 120))
+    c.ring(mid, mid, 34, 30, (104, 224, 232, 150))
+    c.line(6, mid, 378, mid, (104, 224, 232, 70), 3)
+    for gy in (44, 340):                                        # where the goals stand
+        c.ring(mid, gy, 30, 26, (126, 236, 240, 160))
+    return _image(c)
+
+
+def gravball_model():
+    from batch4_3d import tube_ring
+    s = [box(-1.46, 1.46, -1.46, 1.46, 0.0, 0.05, (18, 22, 34, 255))]
+    s.append(_top(0.052, 1.42, 1.42, _gb_floor(), "floor"))
+    post = (58, 66, 86, 255)
+    for x in (-1.24, 1.24):                                     # emitter pylons
+        for y in (-1.24, 1.24):
+            s.append(cyl((x, y, 0.05), (x, y, 0.62), 0.07, post, 12, r1=0.05))
+            s.append(cyl((x, y, 0.62), (x, y, 0.66), 0.08, (36, 40, 54, 255), 12))
+            s.append(sphere((x, y, 0.72), 0.06, (170, 244, 248, 255), 7))
+    for sy in (-1, 1):                                          # the goals: level hoops on a post
+        y = sy * 1.13
+        py = y + sy * 0.26
+        s.append(cyl((0, py, 0.05), (0, py, 0.62), 0.03, post, 8))
+        s.append(box(-0.10, 0.10, py - 0.10, py + 0.10, 0.05, 0.09, post))
+        s.append(rod((0, py, 0.60), (0, y + sy * 0.20, 0.60), 0.018, post))
+        s += tube_ring((0, y, 0.60), (1, 0, 0), (0, 1, 0), 0.20, 0.022, (126, 236, 240, 255), 28, 6)
+    return s
+
+
+def build_gravball(out):
+    solids = gravball_model()
+    size, origin, off, ds = _fit([solids])
+    _render_set(solids, "GravballCourt", size, origin, out)
+    print("  GravballCourt_{north,east,south,west}.png  (3D, %dx%d)" % size)
+    return ds, off

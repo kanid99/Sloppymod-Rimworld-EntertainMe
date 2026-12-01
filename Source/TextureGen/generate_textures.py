@@ -4721,15 +4721,15 @@ def _build_soakingtub():
 
 
 def _build_skittles():
-    canvas = skittles_lane()
-    skittles_frames()
-    return {"SkittlesLane": canvas}
+    import batch5_3d
+    print("    drawSize/offset", batch5_3d.build_lane("SkittlesLane", "SkittlesLaneRoll", False, OUT))
+    return {}
 
 
 def _build_bowling():
-    canvas = bowling_lane()
-    bowling_frames()
-    return {"BowlingLane": canvas}
+    import batch5_3d
+    print("    drawSize/offset", batch5_3d.build_lane("BowlingLane", "BowlingLaneRoll", True, OUT))
+    return {}
 
 
 def _build_karaoke():
@@ -4750,9 +4750,10 @@ def _build_karaoke():
 
 
 def _build_gravball():
-    canvas = gravball_court()
+    import batch5_3d
+    print("    drawSize/offset", batch5_3d.build_gravball(OUT))
     gravball_frames()
-    return {"GravballCourt": canvas}
+    return {}
 
 
 def _build_aquarium():
@@ -4807,7 +4808,9 @@ def _build_hammock():
 
 
 def _build_cornhole():
-    made = {"CornholeBoard": cornhole_board()}
+    import batch5_3d
+    print("    drawSize/offset", batch5_3d.build_cornhole(OUT))
+    made = {}
     cornhole_sack()
     return made
 

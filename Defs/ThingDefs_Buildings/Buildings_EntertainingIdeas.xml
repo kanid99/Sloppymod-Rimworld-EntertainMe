@@ -1414,7 +1414,8 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/SkittlesLane</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1,7)</drawSize>
+      <drawSize>(7.5,7.5)</drawSize>
+      <drawOffset>(0,0,-0.1763)</drawOffset>
       <shadowData>
         <volume>(0.85,0.2,6.5)</volume>
       </shadowData>
@@ -1457,8 +1458,8 @@
         <framePath>EntertainingIdeas/Buildings/SkittlesLaneRoll</framePath>
         <frameCount>6</frameCount>
         <ticksPerFrame>13</ticksPerFrame>
-        <drawSize>(1,7)</drawSize>
-        <!-- Whole pictures of the lane per facing: side-on from east and west. -->
+        <drawSize>(7.5,7.5)</drawSize>
+        <!-- The lane per facing, keeping only what the roll changes: the ball and the pins. -->
         <perFacing>true</perFacing>
         <playJobs>
           <li>EI_Play_Skittles</li>
@@ -1476,7 +1477,8 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/BowlingLane</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1,7)</drawSize>
+      <drawSize>(7.5,7.5)</drawSize>
+      <drawOffset>(0,0,-0.1294)</drawOffset>
       <shadowData>
         <volume>(0.85,0.2,6.5)</volume>
       </shadowData>
@@ -1521,8 +1523,8 @@
         <framePath>EntertainingIdeas/Buildings/BowlingLaneRoll</framePath>
         <frameCount>6</frameCount>
         <ticksPerFrame>13</ticksPerFrame>
-        <drawSize>(1,7)</drawSize>
-        <!-- Whole pictures of the lane per facing: side-on from east and west. -->
+        <drawSize>(7.5,7.5)</drawSize>
+        <!-- The lane per facing, keeping only what the roll changes: the ball and the pins. -->
         <perFacing>true</perFacing>
         <playJobs>
           <li>EI_Play_Skittles</li>
@@ -1651,7 +1653,8 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/GravballCourt</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(3,3)</drawSize>
+      <drawSize>(3.5,3.5)</drawSize>
+      <drawOffset>(0,0,-0.1528)</drawOffset>
     </graphicData>
     <size>(3,3)</size>
     <rotatable>true</rotatable>
@@ -1699,6 +1702,8 @@
            not need 3x3 animation frames. -->
       <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
         <framePath>EntertainingIdeas/Buildings/GravballPlay</framePath>
+        <!-- The ball flies at about head height over the centre circle. -->
+        <surfaceHeight>0.6</surfaceHeight>
         <frameCount>6</frameCount>
         <ticksPerFrame>7</ticksPerFrame>
         <drawSize>(1.6,1.6)</drawSize>
@@ -2125,7 +2130,8 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/CornholeBoard</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(1,2)</drawSize>
+      <drawSize>(2.25,2.25)</drawSize>
+      <drawOffset>(0,0,-0.1919)</drawOffset>
       <shadowData>
         <volume>(0.7,0.2,1.6)</volume>
       </shadowData>

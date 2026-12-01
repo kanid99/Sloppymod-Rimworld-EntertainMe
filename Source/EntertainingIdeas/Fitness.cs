@@ -115,14 +115,24 @@ namespace EntertainingIdeas
 
         public Vector3 ModelToWorld(Vector3 model)
         {
+            return ModelToWorld(parent, model);
+        }
+
+        /// <summary>
+        /// The same for any 3D-rendered building: a point on its south-facing
+        /// model (TextureGen's coordinates, tiles from the footprint's centre),
+        /// turned with it, where it shows on the map.
+        /// </summary>
+        public static Vector3 ModelToWorld(Thing thing, Vector3 model)
+        {
             float x = model.x, y = model.y;
-            switch (parent.Rotation.AsInt)
+            switch (thing.Rotation.AsInt)
             {
                 case 1: x = -model.y; y = model.x; break;   // east
                 case 0: x = -model.x; y = -model.y; break;  // north
                 case 3: x = model.y; y = -model.x; break;   // west
             }
-            Vector3 centre = parent.TrueCenter();
+            Vector3 centre = thing.TrueCenter();
             return new Vector3(centre.x + x, 0f, centre.z + y + HeightK * (model.z - HeightZ0));
         }
 
