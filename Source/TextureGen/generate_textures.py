@@ -4699,8 +4699,24 @@ def _build_holotheater():
 
 
 def _build_vistapanel():
+    """The flat panels are drawn first (their north peek is kept as it is),
+    then vista3d models the rest: the picture in a frame standing out from
+    the wall, the day cycle laid on that picture."""
+    import vista3d
+    from PIL import Image
     made = dict(vista_panel())
     made.update(("Vista" + k, v) for k, v in vista_panel_frames().items())
+    lateral = {1: (0.0, 0.0), 2: (0.5, 0.5), 3: (0.0, 0.0)}
+    for tiles, name in VISTA_WIDTHS:
+        north = Image.open(os.path.join(OUT, "%s_north.png" % name)).convert("RGBA")
+        frames = {}
+        for phase in ("Dawn", "Day", "Dusk", "Night"):
+            frames["%s%s" % (name, phase)] = []
+            for i in range(6):
+                c = Canvas(VISTA_TILE * tiles, VISTA_H)
+                draw_vista_scene(c, phase, i, 6)
+                frames["%s%s" % (name, phase)].append(c)
+        print("    drawSize/offsets", vista3d.build(tiles, name, made[name], frames, north, OUT, lateral[tiles]))
     return made
 
 
