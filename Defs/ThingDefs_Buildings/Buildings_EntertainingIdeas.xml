@@ -158,6 +158,9 @@
         <rectW>(0.47,0.60,2.00,1.78)</rectW>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.68</uiIconScale>
     <size>(1,2)</size>
     <altitudeLayer>BuildingOnTop</altitudeLayer>
     <rotatable>true</rotatable>
@@ -407,6 +410,9 @@
         <rectW>(0.30,0.20,0.89,1.10)</rectW>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.83</uiIconScale>
     <!-- Turns, so the two seats - joystick sides - can be lined up with
          wherever the chairs are. Seen like a vanilla table: the top a little
          foreshortened, the cabinet's side and legs below it. -->
@@ -513,6 +519,9 @@
         <rectW>(0.37,0.18,1.03,1.21)</rectW>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.63</uiIconScale>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
     <fillPercent>0.4</fillPercent>
@@ -595,7 +604,7 @@
         <rectW>(0.24,0.23,1.00,0.88)</rectW>
       </damageData>
     </graphicData>
-    <uiIconScale>0.55</uiIconScale>
+    <uiIconScale>0.78</uiIconScale>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
     <fillPercent>0.4</fillPercent>
@@ -1094,6 +1103,9 @@
         <rect>(0.57,0.22,0.87,1.26)</rect>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.73</uiIconScale>
     <!-- Drawn standing, so it turns: the stove (or control box) stands on the
          side it faces, and a bather sits facing that way. -->
     <rotatable>true</rotatable>
@@ -1201,6 +1213,9 @@
         <rect>(0.31,0.14,0.88,1.23)</rect>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.75</uiIconScale>
     <!-- Drawn standing, so it turns: the stove (or control box) stands on the
          side it faces, and a bather sits facing that way. -->
     <rotatable>true</rotatable>
@@ -1656,6 +1671,9 @@
       <drawSize>(3.5,3.5)</drawSize>
       <drawOffset>(0,0,-0.1528)</drawOffset>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.89</uiIconScale>
     <size>(3,3)</size>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
@@ -1932,6 +1950,9 @@
         <rectW>(0.31,0.69,1.89,1.24)</rectW>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.84</uiIconScale>
     <size>(1,2)</size>
     <tickerType>Rare</tickerType>
     <rotatable>true</rotatable>
@@ -2001,6 +2022,9 @@
         <rectW>(0.20,0.91,2.60,0.74)</rectW>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.71</uiIconScale>
     <size>(1,2)</size>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
@@ -2213,6 +2237,9 @@
         <rect>(0.28,0.16,1.93,2.20)</rect>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.84</uiIconScale>
     <size>(2,2)</size>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
@@ -2515,6 +2542,9 @@
         <rect>(0.28,0.16,1.93,2.20)</rect>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.84</uiIconScale>
     <size>(2,2)</size>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
@@ -2671,6 +2701,9 @@
         <volume>(0.9,0.35,1.9)</volume>
       </shadowData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.85</uiIconScale>
     <size>(1,2)</size>
     <rotatable>true</rotatable>
     <fillPercent>0.45</fillPercent>
@@ -2976,6 +3009,9 @@
         <rectW>(0.80,0.16,0.65,1.36)</rectW>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.61</uiIconScale>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
     <hasInteractionCell>true</hasInteractionCell>
@@ -3090,6 +3126,9 @@
         <rectW>(0.30,0.25,0.88,1.03)</rectW>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.87</uiIconScale>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
     <tickerType>Normal</tickerType>
@@ -3154,6 +3193,9 @@
         <rectW>(0.44,0.60,1.92,3.00)</rectW>
       </damageData>
     </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.65</uiIconScale>
     <size>(2,1)</size>
     <rotatable>true</rotatable>
     <defaultPlacingRot>South</defaultPlacingRot>
