@@ -90,8 +90,30 @@ def blit(canvas, src, sw, sh, dx, dy, scale):
                               (src[i], src[i + 1], src[i + 2], a))
 
 
+class _OnDisk(dict):
+    """The sprites the builders handed over, and for any they did not - the
+    3D-modelled buildings write their textures straight to disk - the
+    texture itself, read back and trimmed to what is drawn on it."""
+
+    def __missing__(self, name):
+        import os
+        from PIL import Image
+        here = os.path.dirname(os.path.abspath(__file__))
+        folder = os.path.join(here, "..", "..", "Textures", "EntertainingIdeas", "Buildings")
+        for stem in (name + "_south", name):
+            path = os.path.join(folder, stem + ".png")
+            if os.path.exists(path):
+                im = Image.open(path).convert("RGBA")
+                im = im.crop(im.getchannel("A").getbbox())
+                value = (bytes(im.tobytes()), im.width, im.height)
+                self[name] = value
+                return value
+        raise KeyError(name)
+
+
 def build(sprites, out_path):
     """sprites: dict name -> (pixels, w, h) produced by generate_textures."""
+    sprites = _OnDisk(sprites)
     W, H = 640, 600
     c = Canvas(W, H, ss=1)
 
