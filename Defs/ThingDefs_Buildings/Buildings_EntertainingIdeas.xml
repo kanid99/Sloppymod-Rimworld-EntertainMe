@@ -2201,9 +2201,10 @@
       <drawRotated>false</drawRotated>
       <!-- The top on the footprint, the front edge and legs hanging below
            it, padded as much above so the top stays centred. -->
-      <drawSize>(2,2.78)</drawSize>
+      <drawSize>(2.5,2.5)</drawSize>
+      <drawOffset>(0,0,-0.0747)</drawOffset>
       <damageData>
-        <rect>(0.05,0.44,1.9,1.9)</rect>
+        <rect>(0.28,0.16,1.93,2.20)</rect>
       </damageData>
     </graphicData>
     <size>(2,2)</size>
@@ -2231,6 +2232,7 @@
     </building>
     <comps>
       <li Class="EntertainingIdeas.CompProperties_Jigsaw">
+        <surfaceHeight>0.742</surfaceHeight>
         <!-- An average colonist's sitting is worth about 3000; four at a
              table finish one in an afternoon, one alone takes most of a
              week of evenings. -->
@@ -2501,9 +2503,10 @@
       <drawRotated>false</drawRotated>
       <!-- The top on the footprint, the front edge and legs hanging below
            it, padded as much above so the top stays centred. -->
-      <drawSize>(2,2.78)</drawSize>
+      <drawSize>(2.5,2.5)</drawSize>
+      <drawOffset>(0,0,-0.0747)</drawOffset>
       <damageData>
-        <rect>(0.05,0.44,1.9,1.9)</rect>
+        <rect>(0.28,0.16,1.93,2.20)</rect>
       </damageData>
     </graphicData>
     <size>(2,2)</size>
@@ -2534,6 +2537,7 @@
     </building>
     <comps>
       <li Class="EntertainingIdeas.CompProperties_BoardGame">
+        <surfaceHeight>0.742</surfaceHeight>
         <idleTexPath>EntertainingIdeas/Buildings/BoardGamesIdle</idleTexPath>
         <maxPlayers>4</maxPlayers>
         <ticksPerFrame>300</ticksPerFrame>
@@ -2609,7 +2613,8 @@
       <graphicClass>Graphic_Multi</graphicClass>
       <!-- The top plus 0.36 of a tile all round: the legs below, and as much
            above so the top - and the ball over it - stays centred. -->
-      <drawSize>(2.72,3.72)</drawSize>
+      <drawSize>(3.25,3.25)</drawSize>
+      <drawOffset>(0,0,-0.0044)</drawOffset>
       <shadowData>
         <volume>(1.8,0.3,2.8)</volume>
       </shadowData>
@@ -2635,6 +2640,7 @@
     </building>
     <comps>
       <li Class="EntertainingIdeas.CompProperties_RallyGame">
+        <surfaceHeight>0.762</surfaceHeight>
         <ballTexPath>EntertainingIdeas/Buildings/TableTennisBall</ballTexPath>
         <ballSize>0.14</ballSize>
         <secondsPerShot>0.9</secondsPerShot>
@@ -2653,7 +2659,8 @@
       <texPath>EntertainingIdeas/Buildings/AirHockeyTable</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <!-- The top plus 0.36 of a tile all round, for the legs below. -->
-      <drawSize>(1.72,2.72)</drawSize>
+      <drawSize>(2.5,2.5)</drawSize>
+      <drawOffset>(0,0,-0.0278)</drawOffset>
       <shadowData>
         <volume>(0.9,0.35,1.9)</volume>
       </shadowData>
@@ -2687,6 +2694,7 @@
       <li Class="CompProperties_Flickable"/>
       <li Class="CompProperties_Breakdownable"/>
       <li Class="EntertainingIdeas.CompProperties_RallyGame">
+        <surfaceHeight>0.78</surfaceHeight>
         <ballTexPath>EntertainingIdeas/Buildings/AirHockeyPuck</ballTexPath>
         <ballSize>0.2</ballSize>
         <secondsPerShot>0.7</secondsPerShot>
@@ -2783,9 +2791,8 @@
       <graphicClass>Graphic_Multi</graphicClass>
       <!-- Taller than its footprint, as a television is, and lifted so its
            feet sit on it. -->
-      <drawSize>(2,1.5)</drawSize>
-      <drawOffsetSouth>(0,0,0.25)</drawOffsetSouth>
-      <drawOffsetNorth>(0,0,0.25)</drawOffsetNorth>
+      <drawSize>(2.75,2.75)</drawSize>
+      <drawOffset>(0,0,0.0034)</drawOffset>
     </graphicData>
     <size>(2,1)</size>
     <rotatable>true</rotatable>
@@ -2818,19 +2825,16 @@
     <comps>
       <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
         <framePath>EntertainingIdeas/Buildings/FourInARowDiscs</framePath>
+        <perFacing>true</perFacing>
         <frameCount>16</frameCount>
         <ticksPerFrame>90</ticksPerFrame>
-        <drawSize>(2,1.5)</drawSize>
+        <drawSize>(2.75,2.75)</drawSize>
         <scanRadius>3</scanRadius>
         <playJobs>
           <li>EI_Play_FourInARow</li>
         </playJobs>
-        <!-- Face-on only. From the sides only a sliver of the face shows,
-             too narrow to follow a game on. -->
-        <drawRotations>
-          <li>South</li>
-          <li>North</li>
-        </drawRotations>
+        <!-- The frame leans back on its A-frame, so its face shows from
+             the front and the sides; the discs are drawn per facing. -->
       </li>
     </comps>
   </ThingDef>

@@ -5190,7 +5190,9 @@ def framed_jigsaws():
 
 
 def _build_jigsaw():
-    made = {"JigsawTable": jigsaw_table()}
+    import batch5_3d
+    print("    drawSize/offset", batch5_3d.build_game_table(OUT))
+    made = {}
     jigsaw_stages()
     made.update(framed_jigsaws())
     return made
@@ -5720,7 +5722,10 @@ def rally_sprites():
 
 
 def _build_rally():
-    made = {"TableTennisTable": table_tennis_table(), "AirHockeyTable": air_hockey_table()}
+    import batch5_3d
+    print("    table tennis drawSize/offset", batch5_3d.build_table_tennis(OUT))
+    print("    air hockey drawSize/offset", batch5_3d.build_air_hockey(OUT))
+    made = {}
     rally_sprites()
     return made
 
@@ -5847,9 +5852,9 @@ def four_in_a_row_frames(total=16):
 
 
 def _build_four():
-    made = {"FourInARow": four_in_a_row()}
-    four_in_a_row_frames()
-    return made
+    import batch5_3d
+    print("    drawSize/offset", batch5_3d.build_four(OUT))
+    return {}
 
 
 _register("fourinarow", _build_four)

@@ -35,6 +35,13 @@ namespace EntertainingIdeas
         public int ticksPerFrame = 300;
         public Vector2 drawSize = new Vector2(2f, 2f);
         public float altitudeOffset = 0.03f;
+        /// <summary>
+        /// Height of the playing surface on the 3D-rendered texture, in tiles
+        /// (TextureGen's model z). What is drawn on it is lifted the way the
+        /// texture lifts heights (CompExercise.HeightK / HeightZ0), so it lands
+        /// on the top; 0.6 draws it at the footprint, as before.
+        /// </summary>
+        public float surfaceHeight = 0.6f;
 
         public CompProperties_BoardGame()
         {
@@ -206,6 +213,7 @@ namespace EntertainingIdeas
             }
             Vector3 at = parent.DrawPos;
             at.y += Props.altitudeOffset;
+            at.z += CompExercise.HeightK * (Props.surfaceHeight - CompExercise.HeightZ0);
             // The table stays upright (drawRotated false); what is on it turns
             // with the facing, drawn as it is when the table faces south.
             graphic.Draw(at, Rot4.North, parent, 180f - parent.Rotation.AsAngle);

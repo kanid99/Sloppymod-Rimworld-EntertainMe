@@ -84,6 +84,13 @@ namespace EntertainingIdeas
         /// <summary>How far in from each end the ball turns round, in tiles.</summary>
         public float endInset = 0.3f;
         public float sideInset = 0.2f;
+        /// <summary>
+        /// Height of the playing surface on the 3D-rendered texture, in tiles
+        /// (TextureGen's model z). What is drawn on it is lifted the way the
+        /// texture lifts heights (CompExercise.HeightK / HeightZ0), so it lands
+        /// on the top; 0.6 draws it at the footprint, as before.
+        /// </summary>
+        public float surfaceHeight = 0.6f;
         public bool requirePower = false;
         public int recheckInterval = 30;
 
@@ -251,6 +258,7 @@ namespace EntertainingIdeas
             float halfLength = size.z / 2f - Props.endInset;
             float halfWidth = Mathf.Max(0.05f, size.x / 2f - Props.sideInset);
             Vector3 centre = parent.DrawPos;
+            centre.z += CompExercise.HeightK * (Props.surfaceHeight - CompExercise.HeightZ0);
 
             float perShot = Mathf.Max(0.05f, Props.secondsPerShot);
             int shot = Mathf.FloorToInt(clock / perShot);
