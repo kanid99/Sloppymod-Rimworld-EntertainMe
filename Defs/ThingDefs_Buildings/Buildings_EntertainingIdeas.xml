@@ -69,7 +69,8 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/ShadowLanternTheater</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,1)</drawSize>
+      <drawSize>(2.75,2.75)</drawSize>
+      <drawOffset>(0,0,0.0034)</drawOffset>
       <shadowData>
         <volume>(1.7,0.5,0.5)</volume>
       </shadowData>
@@ -118,10 +119,9 @@
         <framePath>EntertainingIdeas/Buildings/ShadowLanternTheaterPlay</framePath>
         <frameCount>10</frameCount>
         <ticksPerFrame>9</ticksPerFrame>
-        <drawSize>(2,1)</drawSize>
-        <!-- Each facing is its own drawing - the show from the front, the
-             puppets from behind, the screen tipped back from the sides - so
-             the frames are too. -->
+        <drawSize>(2.75,2.75)</drawSize>
+        <!-- The show plays on the cloth: from the front, and the puppets
+             from behind. The frames are the cloth alone, per facing. -->
         <perFacing>true</perFacing>
         <requireUser>false</requireUser>
       </li>
@@ -152,10 +152,10 @@
         <volume>(0.75,0.5,1.7)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.34,0.12,0.32,0.68)</rectN>
-        <rectS>(0.34,0.05,0.32,0.90)</rectS>
-        <rectE>(0.18,0.20,0.67,0.59)</rectE>
-        <rectW>(0.16,0.20,0.67,0.59)</rectW>
+        <rectN>(1.02,0.35,0.96,2.03)</rectN>
+        <rectS>(1.02,0.15,0.96,2.71)</rectS>
+        <rectE>(0.53,0.60,2.00,1.78)</rectE>
+        <rectW>(0.47,0.60,2.00,1.78)</rectW>
       </damageData>
     </graphicData>
     <size>(1,2)</size>
@@ -401,10 +401,10 @@
         <volume>(0.8,0.35,0.8)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.20,0.14,0.59,0.74)</rectN>
-        <rectS>(0.20,0.14,0.59,0.74)</rectS>
-        <rectE>(0.20,0.14,0.59,0.74)</rectE>
-        <rectW>(0.20,0.14,0.59,0.74)</rectW>
+        <rectN>(0.30,0.20,0.89,1.10)</rectN>
+        <rectS>(0.30,0.20,0.89,1.10)</rectS>
+        <rectE>(0.30,0.20,0.89,1.10)</rectE>
+        <rectW>(0.30,0.20,0.89,1.10)</rectW>
       </damageData>
     </graphicData>
     <!-- Turns, so the two seats - joystick sides - can be lined up with
@@ -507,10 +507,10 @@
         <volume>(0.7,0.4,0.75)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.23,0.20,0.53,0.48)</rectN>
-        <rectS>(0.23,0.08,0.53,0.83)</rectS>
-        <rectE>(0.20,0.10,0.59,0.69)</rectE>
-        <rectW>(0.21,0.10,0.59,0.69)</rectW>
+        <rectN>(0.41,0.35,0.93,0.85)</rectN>
+        <rectS>(0.41,0.14,0.93,1.46)</rectS>
+        <rectE>(0.35,0.18,1.03,1.21)</rectE>
+        <rectW>(0.37,0.18,1.03,1.21)</rectW>
       </damageData>
     </graphicData>
     <rotatable>true</rotatable>
@@ -589,10 +589,10 @@
         <volume>(0.85,0.3,0.85)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.22,0.11,0.56,0.79)</rectN>
-        <rectS>(0.22,0.10,0.56,0.69)</rectS>
-        <rectE>(0.17,0.16,0.67,0.59)</rectE>
-        <rectW>(0.16,0.16,0.67,0.59)</rectW>
+        <rectN>(0.33,0.16,0.84,1.18)</rectN>
+        <rectS>(0.33,0.16,0.84,1.03)</rectS>
+        <rectE>(0.26,0.23,1.00,0.88)</rectE>
+        <rectW>(0.24,0.23,1.00,0.88)</rectW>
       </damageData>
     </graphicData>
     <uiIconScale>0.55</uiIconScale>
@@ -1005,7 +1005,8 @@
       <texPath>EntertainingIdeas/Buildings/DreamloopHolotheater</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <shaderType>CutoutComplex</shaderType>
-      <drawSize>(3,1)</drawSize>
+      <drawSize>(3.25,3.25)</drawSize>
+      <drawOffset>(0,0,-0.1606)</drawOffset>
       <shadowData>
         <volume>(2.6,0.5,0.4)</volume>
         <offset>(0,0,0.1)</offset>
@@ -1090,7 +1091,7 @@
         <volume>(0.8,0.4,0.8)</volume>
       </shadowData>
       <damageData>
-        <rect>(0.1,0.1,0.8,0.8)</rect>
+        <rect>(0.57,0.22,0.87,1.26)</rect>
       </damageData>
     </graphicData>
     <!-- Drawn standing, so it turns: the stove (or control box) stands on the
@@ -1197,7 +1198,7 @@
         <volume>(0.8,0.4,0.8)</volume>
       </shadowData>
       <damageData>
-        <rect>(0.1,0.1,0.8,0.8)</rect>
+        <rect>(0.31,0.14,0.88,1.23)</rect>
       </damageData>
     </graphicData>
     <!-- Drawn standing, so it turns: the stove (or control box) stands on the
@@ -1745,11 +1746,12 @@
       <texPath>EntertainingIdeas/Buildings/ArmillarySphere</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <drawSize>(1.5,1.5)</drawSize>
+      <drawOffset>(0,0,-0.0591)</drawOffset>
       <shadowData>
         <volume>(0.6,0.6,0.6)</volume>
       </shadowData>
       <damageData>
-        <rect>(0.25,0.2,0.5,0.5)</rect>
+        <rect>(0.34,0.11,0.83,1.29)</rect>
       </damageData>
     </graphicData>
     <!-- The stand is the texture; the rings are the overlay, which always
@@ -1793,12 +1795,13 @@
       <texPath>EntertainingIdeas/Buildings/TabletopOrrery</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <!-- The case's front and feet below the top, padded as much above. -->
-      <drawSize>(1.86,1.86)</drawSize>
+      <drawSize>(1.25,1.25)</drawSize>
+      <drawOffset>(0,0,-0.1841)</drawOffset>
       <shadowData>
         <volume>(0.8,0.35,0.8)</volume>
       </shadowData>
       <damageData>
-        <rect>(0.25,0.3,0.5,0.52)</rect>
+        <rect>(0.21,0.16,0.91,0.98)</rect>
       </damageData>
     </graphicData>
     <!-- The planets are the overlay, which always runs; the case alone is the
@@ -1827,7 +1830,8 @@
         <framePath>EntertainingIdeas/Buildings/TabletopOrreryTurn</framePath>
         <frameCount>12</frameCount>
         <ticksPerFrame>14</ticksPerFrame>
-        <drawSize>(1.2,1.2)</drawSize>
+        <drawSize>(1.25,1.25)</drawSize>
+        <perFacing>true</perFacing>
         <requireUser>false</requireUser>
       </li>
     </comps>
@@ -1843,12 +1847,13 @@
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/GrandOrrery</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(2,2)</drawSize>
+      <drawSize>(2.25,2.25)</drawSize>
+      <drawOffset>(0,0,-0.1997)</drawOffset>
       <shadowData>
         <volume>(1.8,0.6,1.8)</volume>
       </shadowData>
       <damageData>
-        <rect>(0.1,0.1,1.8,1.8)</rect>
+        <rect>(0.24,0.18,1.77,1.91)</rect>
       </damageData>
     </graphicData>
     <!-- The texture above is the plinth and rings alone: the planets and the
@@ -1890,7 +1895,7 @@
         <framePath>EntertainingIdeas/Buildings/GrandOrreryTurn</framePath>
         <frameCount>16</frameCount>
         <ticksPerFrame>15</ticksPerFrame>
-        <drawSize>(2,2)</drawSize>
+        <drawSize>(2.25,2.25)</drawSize>
         <requireUser>false</requireUser>
       </li>
     </comps>
@@ -1916,10 +1921,10 @@
         <volume>(0.8,0.9,1.7)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.34,0.06,0.33,0.86)</rectN>
-        <rectS>(0.34,0.06,0.33,0.88)</rectS>
-        <rectE>(0.12,0.28,0.76,0.50)</rectE>
-        <rectW>(0.12,0.28,0.76,0.50)</rectW>
+        <rectN>(0.84,0.16,0.82,2.15)</rectN>
+        <rectS>(0.84,0.16,0.82,2.19)</rectS>
+        <rectE>(0.31,0.69,1.89,1.24)</rectE>
+        <rectW>(0.31,0.69,1.89,1.24)</rectW>
       </damageData>
     </graphicData>
     <size>(1,2)</size>
@@ -1985,10 +1990,10 @@
         <volume>(0.6,0.25,1.5)</volume>
       </shadowData>
       <damageData>
-        <rectN>(0.38,0.06,0.25,0.87)</rectN>
-        <rectS>(0.38,0.06,0.25,0.87)</rectS>
-        <rectE>(0.07,0.30,0.87,0.25)</rectE>
-        <rectW>(0.07,0.30,0.87,0.25)</rectW>
+        <rectN>(1.13,0.19,0.74,2.62)</rectN>
+        <rectS>(1.13,0.19,0.74,2.62)</rectS>
+        <rectE>(0.20,0.91,2.60,0.74)</rectE>
+        <rectW>(0.20,0.91,2.60,0.74)</rectW>
       </damageData>
     </graphicData>
     <size>(1,2)</size>
@@ -2406,7 +2411,7 @@
       <drawSize>(1.5,1.5)</drawSize>
       <drawOffset>(0,0,-0.2466)</drawOffset>
       <damageData>
-        <rect>(0.15,0.1,0.7,0.8)</rect>
+        <rect>(0.39,0.21,0.74,0.99)</rect>
       </damageData>
     </graphicData>
     <rotatable>true</rotatable>
@@ -2955,10 +2960,10 @@
       <drawSize>(2,2)</drawSize>
       <drawOffset>(0,0,0.1519)</drawOffset>
       <damageData>
-        <rectN>(0.29,0.06,0.42,0.68)</rectN>
-        <rectS>(0.29,0.19,0.42,0.75)</rectS>
-        <rectE>(0.28,0.08,0.32,0.68)</rectE>
-        <rectW>(0.40,0.08,0.32,0.68)</rectW>
+        <rectN>(0.58,0.13,0.83,1.35)</rectN>
+        <rectS>(0.58,0.38,0.83,1.50)</rectS>
+        <rectE>(0.55,0.16,0.65,1.36)</rectE>
+        <rectW>(0.80,0.16,0.65,1.36)</rectW>
       </damageData>
     </graphicData>
     <rotatable>true</rotatable>
@@ -3005,10 +3010,10 @@
       <drawSize>(2.75,2.75)</drawSize>
       <drawOffset>(0,0,0.0503)</drawOffset>
       <damageData>
-        <rectN>(0.30,0.07,0.40,0.71)</rectN>
-        <rectS>(0.30,0.11,0.40,0.70)</rectS>
-        <rectE>(0.19,0.18,0.63,0.55)</rectE>
-        <rectW>(0.18,0.18,0.63,0.55)</rectW>
+        <rectN>(0.82,0.20,1.10,1.95)</rectN>
+        <rectS>(0.82,0.31,1.10,1.92)</rectS>
+        <rectE>(0.52,0.50,1.73,1.50)</rectE>
+        <rectW>(0.50,0.50,1.73,1.50)</rectW>
       </damageData>
     </graphicData>
     <size>(1,2)</size>
@@ -3069,10 +3074,10 @@
       <drawSize>(1.5,1.5)</drawSize>
       <drawOffset>(0,0,-0.0747)</drawOffset>
       <damageData>
-        <rectN>(0.30,0.09,0.41,0.83)</rectN>
-        <rectS>(0.30,0.09,0.41,0.70)</rectS>
-        <rectE>(0.22,0.17,0.58,0.69)</rectE>
-        <rectW>(0.20,0.17,0.58,0.69)</rectW>
+        <rectN>(0.44,0.13,0.61,1.25)</rectN>
+        <rectS>(0.44,0.13,0.61,1.05)</rectS>
+        <rectE>(0.33,0.25,0.88,1.03)</rectE>
+        <rectW>(0.30,0.25,0.88,1.03)</rectW>
       </damageData>
     </graphicData>
     <rotatable>true</rotatable>
@@ -3133,10 +3138,10 @@
       <drawSize>(3.75,3.75)</drawSize>
       <drawOffset>(0,0,0.0191)</drawOffset>
       <damageData>
-        <rectN>(0.24,0.29,0.53,0.53)</rectN>
-        <rectS>(0.24,0.04,0.53,0.76)</rectS>
-        <rectE>(0.37,0.16,0.51,0.80)</rectE>
-        <rectW>(0.12,0.16,0.51,0.80)</rectW>
+        <rectN>(0.89,1.10,1.97,2.00)</rectN>
+        <rectS>(0.89,0.15,1.97,2.85)</rectS>
+        <rectE>(1.39,0.60,1.92,3.00)</rectE>
+        <rectW>(0.44,0.60,1.92,3.00)</rectW>
       </damageData>
     </graphicData>
     <size>(2,1)</size>

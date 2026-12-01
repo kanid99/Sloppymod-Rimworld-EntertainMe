@@ -4639,8 +4639,9 @@ def _build_knucklebone():
 
 
 def _build_shadowtheater():
-    canvas = shadow_lantern_theater()
-    shadow_theater_frames()
+    import batch4_3d
+    canvas = _theater_views()["south"]
+    print("    drawSize/offset", batch4_3d.build_shadow_theater(OUT))
     return {"ShadowLanternTheater": canvas}
 
 
@@ -4691,9 +4692,10 @@ def _build_hologamepod():
 
 
 def _build_holotheater():
-    canvas = dreamloop_holotheater()
+    import batch4_3d
+    print("    drawSize/offset", batch4_3d.build_holotheater(OUT))
     sample = dreamloop_projection_frames()
-    return {"DreamloopHolotheater": canvas, "DreamloopProjection": sample}
+    return {"DreamloopProjection": sample}
 
 
 def _build_vistapanel():
@@ -4780,14 +4782,11 @@ _register("skittles", _build_skittles)
 _register("bowling", _build_bowling)
 _register("karaoke", _build_karaoke)
 def _build_orreries():
-    made = {}
-    made["TabletopOrrery"] = tabletop_orrery()
-    tabletop_orrery_frames()
-    made["GrandOrrery"] = grand_orrery()
-    grand_orrery_frames()
-    made["ArmillarySphere"] = armillary_sphere()
-    armillary_sphere_frames()
-    return made
+    import batch4_3d
+    print("    tabletop drawSize/offset", batch4_3d.build_tabletop_orrery(OUT))
+    print("    grand drawSize/offset", batch4_3d.build_grand_orrery(OUT))
+    print("    armillary drawSize/offset", batch4_3d.build_armillary(OUT))
+    return {}
 
 
 def _build_pool():
