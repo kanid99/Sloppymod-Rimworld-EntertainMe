@@ -1,11 +1,16 @@
-"""Preview: the cocktail tables redrawn from the owner's reference cabinets.
+"""The full-size cocktail tables (1x2), drawn from the owner's reference cabinets.
 
 The references (reference/cocktail_south.png, reference/cocktail_east.png)
 are keyed off their green, given a subtle stripe in each game's colour just
 inside the wood's edge, have our games put on their screens - turned with
 the table as the 3D tables turn theirs - and are scaled so the screen is the
-size of the current tables' screen. Writes to preview_out/cocktail/ and a
-comparison sheet; touches nothing the game loads.
+size of the compact tables' screen. The compact tables (1x1, cocktail3d.py)
+stay as they are, so saves keep theirs.
+
+Writes the textures - each table's four facings with its attract screen,
+and its play and title frames as screen-only overlays per facing - and a
+comparison sheet in preview_out/cocktail/. Run by generate_textures.py
+("cocktailfull"), or on its own:
 
     python3 Source/TextureGen/cocktail_ref.py        (from the repo root)
 """
@@ -109,8 +114,10 @@ def game_picture(drawer, frame=None, total=16):
     return im.crop(g.SCREEN)
 
 
-def put_screen(cab, box, pic, facing):
-    out = cab.copy()
+def put_screen(cab, box, pic, facing, glass_only=False):
+    """The game picture on the cabinet's screen. glass_only gives the screen
+    alone on a clear canvas the cabinet's size: an animation frame."""
+    out = Image.new("RGBA", cab.size) if glass_only else cab.copy()
     x0, y0, x1, y1 = box
     pad = int(0.035 * min(x1 - x0, y1 - y0))
     x0, y0, x1, y1 = x0 + pad, y0 + pad, x1 - pad, y1 - pad
@@ -135,78 +142,102 @@ def put_screen(cab, box, pic, facing):
     return out
 
 
-def to_game_size(im, scale):
-    im = im.crop(im.getchannel("A").getbbox())
+def to_game_size(im, bbox, scale, n):
+    """Crop to the cabinet, scale, and centre on an n px square canvas."""
+    im = im.crop(bbox)
     small = im.resize((max(1, round(im.width * scale)), max(1, round(im.height * scale))), Image.LANCZOS)
-    n = 32 * -(-(max(small.size) + 20) // 32)
     canvas = Image.new("RGBA", (n, n))
     canvas.alpha_composite(small, ((n - small.width) // 2, (n - small.height) // 2))
     return canvas
 
 
-def main():
+TITLES = {"CocktailArcade": g.draw_drill_title, "CocktailClimb": g.draw_climb_title, "CocktailInfest": g.draw_infest_title}
+
+
+def build(out=None):
+    """Write every full-size table's textures. Returns the def numbers:
+    drawSize, damage rects per facing (tiles) and uiIconScale."""
+    out = out or os.path.join(HERE, "..", "..", "Textures", "EntertainingIdeas", "Buildings")
     os.makedirs(OUT, exist_ok=True)
     base = {"south": key(os.path.join(REF, "cocktail_south.png")), "east": key(os.path.join(REF, "cocktail_east.png"))}
     boxes = {f: screen_box(a) for f, a in base.items()}
-    # The screen across the table (south's width, east's height) the size of ours.
+    # The screen across the table (south's width, east's height) the size of the compact tables'.
     scale = {"south": OUR_SCREEN / (boxes["south"][2] - boxes["south"][0]),
              "east": OUR_SCREEN / (boxes["east"][3] - boxes["east"][1])}
-    print("screens", boxes, "scales", {k: round(v, 3) for k, v in scale.items()})
-    made = {}
+    bbox = {f: Image.fromarray(a, "RGBA").getchannel("A").getbbox() for f, a in base.items()}
+    ew = base["east"].shape[1]
+    bbox["north"], bbox["west"] = bbox["south"], (ew - bbox["east"][2], bbox["east"][1], ew - bbox["east"][0], bbox["east"][3])
+    sbox = dict(boxes, north=boxes["south"],
+                west=(ew - boxes["east"][2], boxes["east"][1], ew - boxes["east"][0], boxes["east"][3]))
+    sc = {f: scale["south" if f in ("south", "north") else "east"] for f in FACINGS}
+    # One square canvas for every facing (Graphic_Multi has one drawSize).
+    longest = max(max(bbox[f][2] - bbox[f][0], bbox[f][3] - bbox[f][1]) * sc[f] for f in FACINGS)
+    n = 32 * -(-(int(longest) + 20) // 32)
+    made, numbers = {}, {}
     for name, (drawer, trim) in GAMES.items():
-        views = {}
-        for f in ("south", "east"):
-            striped = Image.fromarray(add_stripe(base[f], trim), "RGBA")
-            views[f] = striped
+        views = {f: Image.fromarray(add_stripe(base[f], trim), "RGBA") for f in ("south", "east")}
         views["north"] = views["south"]                                  # both ends alike
         views["west"] = views["east"].transpose(Image.FLIP_LEFT_RIGHT)
-        sbox = dict(boxes, north=boxes["south"],
-                    west=(base["east"].shape[1] - boxes["east"][2], boxes["east"][1],
-                          base["east"].shape[1] - boxes["east"][0], boxes["east"][3]))
-        for f, cab in views.items():
-            sc = scale["south" if f in ("south", "north") else "east"]
-            img = to_game_size(put_screen(cab, sbox[f], game_picture(drawer), f), sc)
-            img.save(os.path.join(OUT, "%s_%s.png" % (name, f)))
+        stem = name + "Full"
+        for f in FACINGS:
+            img = to_game_size(put_screen(views[f], sbox[f], game_picture(drawer), f), bbox[f], sc[f], n)
+            img.save(os.path.join(out, "%s_%s.png" % (stem, f)))
             made[(name, f)] = img
-        frames = [to_game_size(put_screen(views["south"], sbox["south"], game_picture(drawer, i), "south"), scale["south"])
-                  for i in range(16)]
+            for kind, frames, total, draw in (("Screen", 16, 16, drawer), ("Title", 8, 8, TITLES[name])):
+                for i in range(frames):
+                    glass = put_screen(views[f], sbox[f], game_picture(draw, i, total), f, glass_only=True)
+                    to_game_size(glass, bbox[f], sc[f], n).save(
+                        os.path.join(out, "%s%s%s_%d.png" % (stem, kind, f.capitalize(), i)))
+        frames = []
+        for i in range(16):
+            im = made[(name, "south")].copy()
+            im.alpha_composite(Image.open(os.path.join(out, "%sScreenSouth_%d.png" % (stem, i))))
+            frames.append(im)
         frames[0].save(os.path.join(OUT, "%s_play_south.gif" % name), save_all=True, append_images=frames[1:],
                        duration=120, loop=0, disposal=2)
+    ds = n / float(S)
+    rects = {}
+    for f in FACINGS:
+        im = made[("CocktailArcade", f)]
+        x0, y0, x1, y1 = im.getchannel("A").point(lambda v: 255 if v > 200 else 0).getbbox()
+        rects[f] = tuple(round(v * ds, 2) for v in (x0 / n + 0.01, (n - y1) / n + 0.01, (x1 - x0) / n - 0.02, (y1 - y0) / n - 0.02))
+    # RimWorld enlarges the icon by min(drawSize / size) - for a 1x2 placed facing south, ds / 2.
+    content = max(made[("CocktailArcade", "south")].getchannel("A").getbbox()[3] -
+                  made[("CocktailArcade", "south")].getchannel("A").getbbox()[1], 1) / float(S)
+    icon = round(0.95 * ds / (content * (ds / 2.0)), 2)
+    numbers.update(drawSize=ds, rects=rects, uiIconScale=icon)
     sheet(made)
-    print("written to", OUT)
+    print("  CocktailArcade/Climb/InfestFull + Screen/Title frames per facing  (%dx%d)" % (n, n))
+    return numbers
+
+
+FACINGS = ("south", "east", "north", "west")
 
 
 def sheet(made):
-    """True scale, 128 px a tile: the current table on its 1x1, the new one on
-    1x1 and on 1x2 outlines."""
+    """True scale, 128 px a tile: the compact table on its 1x1, the full-size
+    one on its 1x2."""
     floor = (78, 58, 42, 255)
-    W, H = 4 * 300 + 40, 3 * 330 + 40
+    W, H = 4 * 340 + 40, 3 * 370 + 40
     s = Image.new("RGBA", (W, H), (30, 30, 34, 255))
     d = ImageDraw.Draw(s)
     for r, name in enumerate(GAMES):
-        y = 10 + r * 330
-        d.text((10, y), name + ":  now (south)  |  reference cabinet on a 1x2, screen the size of ours (south, east, north)",
-               fill=(255, 220, 120, 255))
+        y = 10 + r * 370
+        d.text((10, y), name + ":  compact (south)  |  full size on a 1x2 (south, east, north)", fill=(255, 220, 120, 255))
         cells = [(Image.open(os.path.join(TEX, name + "_south.png")).convert("RGBA"), "south", "now"),
                  (made[(name, "south")], "south", "new"), (made[(name, "east")], "east", "new"),
                  (made[(name, "north")], "north", "new")]
         for j, (im, f, which) in enumerate(cells):
-            c = Image.new("RGBA", (290, 300), floor)
+            c = Image.new("RGBA", (330, 340), floor)
             cd = ImageDraw.Draw(c)
-            cx, cy = 145, 150
-            cd.rectangle([cx - S / 2, cy - S / 2, cx + S / 2, cy + S / 2], outline=(255, 255, 255, 150), width=2)
-            if which == "new":                 # the 1x2 footprint, in place of the 1x1
-                c.paste(floor, (0, 0, 290, 300))
-                w2, h2 = (S, 2 * S) if f in ("south", "north") else (2 * S, S)
-                cd.rectangle([cx - w2 / 2, cy - h2 / 2, cx + w2 / 2, cy + h2 / 2], outline=(255, 255, 255, 150), width=2)
-            if which == "now":
-                im = im.copy()          # the current table: drawSize 1.5, 0.0434 south of centre
-                c.alpha_composite(im, (cx - im.width // 2, int(cy + 0.0434 * S - im.height / 2)))
-            else:
-                c.alpha_composite(im, (cx - im.width // 2, cy - im.height // 2))
-            s.paste(c, (10 + j * 300, y + 18))
+            cx, cy = 165, 170
+            w2, h2 = (S, S) if which == "now" else ((S, 2 * S) if f in ("south", "north") else (2 * S, S))
+            cd.rectangle([cx - w2 / 2, cy - h2 / 2, cx + w2 / 2, cy + h2 / 2], outline=(255, 255, 255, 150), width=2)
+            dy = 0.0434 * S if which == "now" else 0
+            c.alpha_composite(im, (cx - im.width // 2, int(cy + dy - im.height / 2)))
+            s.paste(c, (10 + j * 340, y + 18))
     s.save(os.path.join(OUT, "sheet.png"))
 
 
 if __name__ == "__main__":
-    main()
+    print(build())
