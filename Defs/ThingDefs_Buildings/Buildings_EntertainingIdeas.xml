@@ -452,10 +452,34 @@
     </researchPrerequisites>
   </ThingDef>
 
+  <!-- The full-size tables: the same games on a longer wooden cabinet (two
+       tiles), drawn from the owner's reference art (Source/TextureGen/
+       cocktail_ref.py). The compact ones above keep their defNames, so
+       tables already built in a save stay as they are. -->
+  <ThingDef Name="EI_CocktailTableFullBase" ParentName="EI_CocktailTableBase" Abstract="True">
+    <size>(1,2)</size>
+    <graphicData>
+      <drawSize>(2.5,2.5)</drawSize>
+      <drawOffset>(0,0,0)</drawOffset>
+      <shadowData>
+        <volume>(0.9,0.35,1.8)</volume>
+      </shadowData>
+      <damageData>
+        <rectN>(0.63,0.28,1.22,1.96)</rectN>
+        <rectS>(0.63,0.28,1.22,1.96)</rectS>
+        <rectE>(0.20,0.56,2.09,1.38)</rectE>
+        <rectW>(0.20,0.56,2.09,1.38)</rectW>
+      </damageData>
+    </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this fits
+         the long cabinet to its button. -->
+    <uiIconScale>0.95</uiIconScale>
+  </ThingDef>
+
   <ThingDef ParentName="EI_CocktailTableBase">
     <defName>EI_CocktailArcadeTable</defName>
-    <label>Ore Rush arcade table</label>
-    <description>A sit-down arcade cabinet with the screen lying face up under a sheet of glass and a joystick at each of two seats. ORE RUSH: you are down a mine shaft with a hard hat and a lamp, clearing seams of ore one corridor at a time, and the things that live down there are coming along the same corridor from the other direction. The picture flips between turns so both seats play it the right way up.\n\nLeft alone it drops into attract mode and sits there running its title screen at nobody, which is somehow the most convincing thing about it.\n\nSeats two - set a chair on either side. Quick reflexes help, and the ribbing that comes with them is half the point.</description>
+    <label>Ore Rush arcade table (compact)</label>
+    <description>A sit-down arcade cabinet with the screen lying face up under a sheet of glass and a joystick at each of two seats. ORE RUSH: you are down a mine shaft with a hard hat and a lamp, clearing seams of ore one corridor at a time, and the things that live down there are coming along the same corridor from the other direction. The picture flips between turns so both seats play it the right way up.\n\nLeft alone it drops into attract mode and sits there running its title screen at nobody, which is somehow the most convincing thing about it.\n\nThe compact cabinet, on a single tile.\n\nSeats two - set a chair on either side. Quick reflexes help, and the ribbing that comes with them is half the point.</description>
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/CocktailArcade</texPath>
     </graphicData>
@@ -2074,8 +2098,8 @@
   <!-- Second cabinet: same table, a different game in the glass. -->
   <ThingDef ParentName="EI_CocktailTableBase">
     <defName>EI_CocktailClimbTable</defName>
-    <label>Thrumbo! arcade table</label>
-    <description>The same sit-down cabinet running a different board. THRUMBO!: there is a colonist stranded at the top of a half-built scaffold and something enormous and extremely cross at the top of it throwing rocks down the girders at you. You climb. The rocks do not stop coming.\n\nNobody has ever reached the top. The high score is a matter of some dispute in the rec room.\n\nLeft alone it drops into attract mode and sits there running its title screen at nobody, which is somehow the most convincing thing about it.\n\nSeats two - set a chair on either side. Quick reflexes help, and the ribbing that comes with them is half the point.</description>
+    <label>Thrumbo! arcade table (compact)</label>
+    <description>The same sit-down cabinet running a different board. THRUMBO!: there is a colonist stranded at the top of a half-built scaffold and something enormous and extremely cross at the top of it throwing rocks down the girders at you. You climb. The rocks do not stop coming.\n\nNobody has ever reached the top. The high score is a matter of some dispute in the rec room.\n\nLeft alone it drops into attract mode and sits there running its title screen at nobody, which is somehow the most convincing thing about it.\n\nThe compact cabinet, on a single tile.\n\nSeats two - set a chair on either side. Quick reflexes help, and the ribbing that comes with them is half the point.</description>
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/CocktailClimb</texPath>
     </graphicData>
@@ -2113,8 +2137,8 @@
 
   <ThingDef ParentName="EI_CocktailTableBase">
     <defName>EI_CocktailInfestTable</defName>
-    <label>Infestation! arcade table</label>
-    <description>The sit-down cabinet again, on its third board. INFESTATION!: rank on rank of insectoids - megaspiders at the back, spelopedes, megascarabs up front - sweep back and forth over a lone mini-turret dug in behind sandbags, spitting acid as they come. Pop one and it goes up in a splat of insect jelly. Something that looks a lot like a hive creeps across the top of the screen now and then.\n\nColonists who have lived through a real infestation play it with a particular grim focus. Everyone else just likes the noise it makes.\n\nLeft alone it runs its title screen, one enormous megaspider scuttling back and forth under the name.\n\nSeats two - set a chair on either side.</description>
+    <label>Infestation! arcade table (compact)</label>
+    <description>The sit-down cabinet again, on its third board. INFESTATION!: rank on rank of insectoids - megaspiders at the back, spelopedes, megascarabs up front - sweep back and forth over a lone mini-turret dug in behind sandbags, spitting acid as they come. Pop one and it goes up in a splat of insect jelly. Something that looks a lot like a hive creeps across the top of the screen now and then.\n\nColonists who have lived through a real infestation play it with a particular grim focus. Everyone else just likes the noise it makes.\n\nLeft alone it runs its title screen, one enormous megaspider scuttling back and forth under the name.\n\nThe compact cabinet, on a single tile.\n\nSeats two - set a chair on either side.</description>
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/CocktailInfest</texPath>
     </graphicData>
@@ -2131,6 +2155,126 @@
         <!-- Drawn onto the cabinet top for each facing, squeezed the same way. -->
         <perFacing>true</perFacing>
         <idleFramePath>EntertainingIdeas/Buildings/CocktailInfestTitle</idleFramePath>
+        <idleFrameCount>8</idleFrameCount>
+        <idleTicksPerFrame>20</idleTicksPerFrame>
+        <!-- The turret fires twice a loop, each shot popping a bug three frames on. -->
+        <frameSounds>
+          <li><frame>2</frame><sound>EI_InfestShot</sound></li>
+          <li><frame>5</frame><sound>EI_InfestSplat</sound></li>
+          <li><frame>10</frame><sound>EI_InfestShot</sound></li>
+          <li><frame>13</frame><sound>EI_InfestSplat</sound></li>
+        </frameSounds>
+        <idleSound>EI_ArcadeAttract</idleSound>
+        <idleSoundIntervalTicks>7200</idleSoundIntervalTicks>
+        <playJobs>
+          <li>EI_Play_CocktailArcade</li>
+        </playJobs>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_CocktailTableFullBase">
+    <defName>EI_CocktailArcadeTableFull</defName>
+    <label>Ore Rush arcade table (full size)</label>
+    <description>A sit-down arcade cabinet with the screen lying face up under a sheet of glass and a joystick at each of two seats. ORE RUSH: you are down a mine shaft with a hard hat and a lamp, clearing seams of ore one corridor at a time, and the things that live down there are coming along the same corridor from the other direction. The picture flips between turns so both seats play it the right way up.\n\nLeft alone it drops into attract mode and sits there running its title screen at nobody, which is somehow the most convincing thing about it.\n\nThe full-size cabinet: a long wooden table with the screen set into it and a control panel at each end, two tiles long.\n\nSeats two - set a chair at either end. Quick reflexes help, and the ribbing that comes with them is half the point.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/CocktailArcadeFull</texPath>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>3</glowRadius>
+        <glowColor>(120,150,240,0)</glowColor>
+      </li>
+      <!-- Runs the screen while somebody is playing: 16 frames at 8 ticks
+           each is one lap every couple of seconds. With nobody at it the
+           cabinet falls back to its attract loop rather than a dead screen. -->
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/CocktailArcadeFullScreen</framePath>
+        <frameCount>16</frameCount>
+        <ticksPerFrame>8</ticksPerFrame>
+        <drawSize>(2.5,2.5)</drawSize>
+        <!-- The screen alone, for each facing, over the cabinet. -->
+        <perFacing>true</perFacing>
+        <idleFramePath>EntertainingIdeas/Buildings/CocktailArcadeFullTitle</idleFramePath>
+        <idleFrameCount>8</idleFrameCount>
+        <idleTicksPerFrame>20</idleTicksPerFrame>
+        <!-- The loop is two seconds, repeated for a whole session, so only a
+             few of its moments make a sound: a round cleared as it starts
+             over, and the pick at each of the other three corners. -->
+        <frameSounds>
+          <li><frame>0</frame><sound>EI_OreRushSeam</sound></li>
+          <li><frame>4</frame><sound>EI_OreRushDig</sound></li>
+          <li><frame>8</frame><sound>EI_OreRushDig</sound></li>
+          <li><frame>12</frame><sound>EI_OreRushDig</sound></li>
+        </frameSounds>
+        <idleSound>EI_ArcadeAttract</idleSound>
+        <idleSoundIntervalTicks>7200</idleSoundIntervalTicks>
+        <playJobs>
+          <li>EI_Play_CocktailArcade</li>
+        </playJobs>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_CocktailTableFullBase">
+    <defName>EI_CocktailClimbTableFull</defName>
+    <label>Thrumbo! arcade table (full size)</label>
+    <description>The same sit-down cabinet running a different board. THRUMBO!: there is a colonist stranded at the top of a half-built scaffold and something enormous and extremely cross at the top of it throwing rocks down the girders at you. You climb. The rocks do not stop coming.\n\nNobody has ever reached the top. The high score is a matter of some dispute in the rec room.\n\nLeft alone it drops into attract mode and sits there running its title screen at nobody, which is somehow the most convincing thing about it.\n\nThe full-size cabinet: a long wooden table with the screen set into it and a control panel at each end, two tiles long.\n\nSeats two - set a chair at either end. Quick reflexes help, and the ribbing that comes with them is half the point.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/CocktailClimbFull</texPath>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>3</glowRadius>
+        <glowColor>(240,180,120,0)</glowColor>
+      </li>
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/CocktailClimbFullScreen</framePath>
+        <frameCount>16</frameCount>
+        <ticksPerFrame>8</ticksPerFrame>
+        <drawSize>(2.5,2.5)</drawSize>
+        <!-- The screen alone, for each facing, over the cabinet. -->
+        <perFacing>true</perFacing>
+        <idleFramePath>EntertainingIdeas/Buildings/CocktailClimbFullTitle</idleFramePath>
+        <idleFrameCount>8</idleFrameCount>
+        <idleTicksPerFrame>20</idleTicksPerFrame>
+        <!-- Every other hop, and the rock that sets off mid-loop. -->
+        <frameSounds>
+          <li><frame>0</frame><sound>EI_ThrumboJump</sound></li>
+          <li><frame>4</frame><sound>EI_ThrumboJump</sound></li>
+          <li><frame>6</frame><sound>EI_ThrumboRoll</sound></li>
+          <li><frame>8</frame><sound>EI_ThrumboJump</sound></li>
+          <li><frame>12</frame><sound>EI_ThrumboJump</sound></li>
+        </frameSounds>
+        <idleSound>EI_ArcadeAttract</idleSound>
+        <idleSoundIntervalTicks>7200</idleSoundIntervalTicks>
+        <playJobs>
+          <li>EI_Play_CocktailArcade</li>
+        </playJobs>
+      </li>
+    </comps>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_CocktailTableFullBase">
+    <defName>EI_CocktailInfestTableFull</defName>
+    <label>Infestation! arcade table (full size)</label>
+    <description>The sit-down cabinet again, on its third board. INFESTATION!: rank on rank of insectoids - megaspiders at the back, spelopedes, megascarabs up front - sweep back and forth over a lone mini-turret dug in behind sandbags, spitting acid as they come. Pop one and it goes up in a splat of insect jelly. Something that looks a lot like a hive creeps across the top of the screen now and then.\n\nColonists who have lived through a real infestation play it with a particular grim focus. Everyone else just likes the noise it makes.\n\nLeft alone it runs its title screen, one enormous megaspider scuttling back and forth under the name.\n\nThe full-size cabinet: a long wooden table with the screen set into it and a control panel at each end, two tiles long.\n\nSeats two - set a chair at either end.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/CocktailInfestFull</texPath>
+    </graphicData>
+    <comps>
+      <li Class="CompProperties_Glower">
+        <glowRadius>3</glowRadius>
+        <glowColor>(150,230,120,0)</glowColor>
+      </li>
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/CocktailInfestFullScreen</framePath>
+        <frameCount>16</frameCount>
+        <ticksPerFrame>8</ticksPerFrame>
+        <drawSize>(2.5,2.5)</drawSize>
+        <!-- The screen alone, for each facing, over the cabinet. -->
+        <perFacing>true</perFacing>
+        <idleFramePath>EntertainingIdeas/Buildings/CocktailInfestFullTitle</idleFramePath>
         <idleFrameCount>8</idleFrameCount>
         <idleTicksPerFrame>20</idleTicksPerFrame>
         <!-- The turret fires twice a loop, each shot popping a bug three frames on. -->

@@ -64,6 +64,9 @@
       <li>EI_CocktailArcadeTable</li>
       <li>EI_CocktailClimbTable</li>
       <li>EI_CocktailInfestTable</li>
+      <li>EI_CocktailArcadeTableFull</li>
+      <li>EI_CocktailClimbTableFull</li>
+      <li>EI_CocktailInfestTableFull</li>
     </thingDefs>
     <jobDef>EI_Play_CocktailArcade</jobDef>
     <joyKind>Gaming_Dexterity</joyKind>
