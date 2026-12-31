@@ -4788,6 +4788,17 @@ def _build_aquarium():
 _register("knucklebone", _build_knucklebone)
 _register("shadowtheater", _build_shadowtheater)
 _register("pinball", _build_pinball)
+
+
+def _build_pinballnew():
+    # The new-style tables, rebuilt from the owner's design sheets
+    # (pinball2_3d.py); the classic ones above stay as they are.
+    import pinball2_preview
+    pinball2_preview.build_textures(OUT)
+    return None
+
+
+_register("pinballnew", _build_pinballnew)
 _register("cocktail", _build_cocktail)
 _register("massagechair", _build_massagechair)
 _register("hologamepod", _build_hologamepod)

@@ -102,3 +102,22 @@ def sheet(so):
 
 if __name__ == "__main__":
     main()
+
+
+# The game's textures: each new-style table's four facings and its play
+# frames per facing, written under these names (generate_textures "pinballnew").
+STEMS = {"PinballClassic": "PinballClassicNew", "PinballBoomalope": "PinballBoomalopeNew",
+         "PinballMechRampage": "PinballMechRampageNew", "PinballArchotech": "PinballArchotechNew",
+         "PinballSpaceExplorer": "PinballSpaceExplorer", "PinballReconAdventure": "PinballReconAdventure",
+         "PinballRetroArcade": "PinballRetroArcade"}
+
+
+def build_textures(out=TEX):
+    so = None
+    for name, spec in specs():
+        stem = STEMS[name]
+        solids, so = p2.build(stem, spec, out, so)
+        p2.build_frames(stem, spec, solids, so, out, stem + "Play")
+        print("  %s + %sPlay frames" % (stem, stem), flush=True)
+    print("  canvas %s, drawSize %.4g, drawOffset %.4f" % (so[0], so[3], so[2]))
+    return so
