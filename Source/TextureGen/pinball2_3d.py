@@ -146,7 +146,11 @@ def backglass_face(art, cab=None):
 # player at the bottom). Shared by every table, so one ball path fits all.
 PF_W, PF_H = 256, 512
 BUMPERS = [(92, 150), (164, 150), (128, 205)]
-FLIPPERS = [(72, 436, "elements_02"), (184, 436, "elements_03")]   # pivots of the left and right flipper
+FLIPPERS = [(74, 424, "elements_02"), (182, 424, "elements_03")]   # where each flipper's pivot sits
+# The pivot - the dark dot on the round end - as a share of each sprite's
+# width and height (measured on reference/pinball_parts/elements_02/03).
+FLIPPER_PIVOT = {"elements_02": (0.204, 0.163), "elements_03": (0.790, 0.163)}
+FLIPPER_SWING = 50                                                   # degrees, up toward the ball
 PLUNGER_X = 232
 
 
@@ -211,13 +215,18 @@ def playfield(field, accent, accent2, ball=None, flip=(False, False), lit=()):
             im.alpha_composite(glow, (bx - 45, by - 45))
         b = ImageEnhance.Brightness(bumper).enhance(1.35) if i in lit else bumper
         im.alpha_composite(b, (bx - b.width // 2, by - b.height // 2))
-    # flippers: at rest angled down to the drain; up, swung through about 55 degrees
+    # Flippers: at rest angled down to the drain; up, swung about their pivot
+    # dot toward the ball - the left one anticlockwise, the right one clockwise.
     for (px, py, name), up in zip(FLIPPERS, flip):
         s = _sprite(name, 50)
-        left = name == "elements_02"
+        fx, fy = FLIPPER_PIVOT[name]
+        pvx, pvy = fx * s.width, fy * s.height
+        r = int(max(math.hypot(x - pvx, y - pvy) for x in (0, s.width) for y in (0, s.height))) + 2
+        pad = Image.new("RGBA", (2 * r, 2 * r))
+        pad.alpha_composite(s, (int(round(r - pvx)), int(round(r - pvy))))     # pivot at the centre
         if up:
-            s = s.rotate(-50 if left else 50, expand=True, resample=Image.BICUBIC)
-        im.alpha_composite(s, (int(px - (8 if left else s.width - 8)), int(py - s.height / 2)))
+            pad = pad.rotate(FLIPPER_SWING if name == "elements_02" else -FLIPPER_SWING, resample=Image.BICUBIC)
+        im.alpha_composite(pad, (int(px - r), int(py - r)))
     if ball:
         b = _sprite("elements_08", 15)
         im.alpha_composite(b, (int(ball[0] - b.width / 2), int(ball[1] - b.height / 2)))
