@@ -70,6 +70,18 @@ def back_panel():
     return _crop("elements_14", (8, 8, 357, 330))
 
 
+def tint(im, colour):
+    """Recolour a piece cut from the olive cabinet to another cabinet colour,
+    keeping its light and shade: each pixel's brightness times the colour."""
+    import numpy as np
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    lum = (0.3 * a[..., 0] + 0.59 * a[..., 1] + 0.11 * a[..., 2]) / 112.0     # the olive's mid-tone is about 112
+    out = a.copy()
+    for k in range(3):
+        out[..., k] = np.clip(lum * colour[k], 0, 255)
+    return Image.fromarray(out.astype(np.uint8), "RGBA")
+
+
 def _top_z(y):
     return FRONT_Z + (BACK_Z - FRONT_Z) * (y - FRONT_Y) / (BACK_Y - FRONT_Y)
 
@@ -113,11 +125,14 @@ def front_panel(cab, w=330, h=150):
     return im
 
 
-def backglass_face(art):
+def backglass_face(art, cab=None):
     """The backbox's front: the backglass art over the speaker panel."""
     w, h = 400, 400
     im = Image.new("RGBA", (w, h), (30, 30, 36, 255))
-    sp = speaker_panel().resize((w, int(w * 64 / 285)), Image.LANCZOS)
+    sp = speaker_panel()
+    if cab is not None:
+        sp = tint(sp, cab)
+    sp = sp.resize((w, int(w * 64 / 285)), Image.LANCZOS)
     gh = h - sp.height
     a = art.resize((w - 24, gh - 24), Image.LANCZOS)
     d = ImageDraw.Draw(im)
@@ -131,7 +146,7 @@ def backglass_face(art):
 # player at the bottom). Shared by every table, so one ball path fits all.
 PF_W, PF_H = 256, 512
 BUMPERS = [(92, 150), (164, 150), (128, 205)]
-FLIPPERS = [(84, 440, "elements_02"), (172, 440, "elements_03")]   # pivots of the left and right flipper
+FLIPPERS = [(72, 436, "elements_02"), (184, 436, "elements_03")]   # pivots of the left and right flipper
 PLUNGER_X = 232
 
 
@@ -198,7 +213,7 @@ def playfield(field, accent, accent2, ball=None, flip=(False, False), lit=()):
         im.alpha_composite(b, (bx - b.width // 2, by - b.height // 2))
     # flippers: at rest angled down to the drain; up, swung through about 55 degrees
     for (px, py, name), up in zip(FLIPPERS, flip):
-        s = _sprite(name, 62)
+        s = _sprite(name, 50)
         left = name == "elements_02"
         if up:
             s = s.rotate(-50 if left else 50, expand=True, resample=Image.BICUBIC)
@@ -260,10 +275,10 @@ def model(spec, field_pic, glass_pic):
     # The backbox: the backglass and speaker panel on its front, vents and door on its back.
     s.append(box(-BOX_W, BOX_W, BOX_Y0, BOX_Y1, BOX_Z0, BOX_Z1, cab))
     s.append(box(-BOX_W - 0.01, BOX_W + 0.01, BOX_Y0 - 0.01, BOX_Y1 + 0.01, BOX_Z1 - 0.04, BOX_Z1, lighter(cab, 0.15)))
-    face, _ = backglass_face(glass_pic)
+    face, _ = backglass_face(glass_pic, cab)
     s.append(tex_quad((-BOX_W + 0.02, BOX_Y0 - e, BOX_Z1 - 0.05), (BOX_W - 0.02, BOX_Y0 - e, BOX_Z1 - 0.05),
                       (BOX_W - 0.02, BOX_Y0 - e, BOX_Z0 + 0.02), (-BOX_W + 0.02, BOX_Y0 - e, BOX_Z0 + 0.02), face, "glass"))
-    bp = back_panel()
+    bp = tint(back_panel(), cab)
     s.append(tex_quad((BOX_W - 0.02, BOX_Y1 + e, BOX_Z1 - 0.05), (-BOX_W + 0.02, BOX_Y1 + e, BOX_Z1 - 0.05),
                       (-BOX_W + 0.02, BOX_Y1 + e, BOX_Z0 + 0.02), (BOX_W - 0.02, BOX_Y1 + e, BOX_Z0 + 0.02), bp, "back"))
     return s
@@ -293,7 +308,7 @@ def build_frames(name, spec, solids, size_origin, out, stem):
     """The play animation for every facing: the playfield redrawn per frame,
     and the backglass brightening on alternate frames."""
     size, origin = size_origin[0], size_origin[1]
-    face, _ = backglass_face(spec["glass"])
+    face, _ = backglass_face(spec["glass"], spec["cab"])
     bright = ImageEnhance.Brightness(face).enhance(1.25)
     for i in range(len(BALL_PATH)):
         pf = playfield(spec["field"], spec["accent"], spec["accent2"], BALL_PATH[i], FLIP[i], LIT[i])
