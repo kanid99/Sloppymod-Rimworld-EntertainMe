@@ -4789,6 +4789,17 @@ _register("knucklebone", _build_knucklebone)
 _register("shadowtheater", _build_shadowtheater)
 _register("pinball", _build_pinball)
 _register("cocktail", _build_cocktail)
+
+
+def _build_cocktailfull():
+    # The full-size (1x2) tables, from the reference cabinets; the compact
+    # ones above stay as they are. Written straight to disk.
+    import cocktail_ref
+    print("    numbers", cocktail_ref.build(OUT))
+    return None
+
+
+_register("cocktailfull", _build_cocktailfull)
 _register("massagechair", _build_massagechair)
 _register("hologamepod", _build_hologamepod)
 _register("vistapanel", _build_vistapanel)

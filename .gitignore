@@ -3,3 +3,6 @@ __pycache__/
 contact_sheet.png
 promo/
 EntertainingIdeas.zip
+
+# Review sheets the art scripts write; they live on preview/ branches.
+Source/TextureGen/preview_out/
