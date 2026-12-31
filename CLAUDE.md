@@ -60,6 +60,22 @@ loads next**.
   panel reads versions from releases and installs the release zip, so the
   stamp must be right before pushing - the workflow checks it.
 
+## Nothing lives only on the session's disk
+
+The session's container can be replaced at any time, and anything only on
+its disk (scratch or temp folders, uncommitted files, installed tools) is
+lost with it. So all work goes into the repository as it is made:
+
+- Work for the owner to review before it ships (mock-ups, previews,
+  regenerated images "not to commit yet") goes on its own branch,
+  `preview/<topic>`, committed and pushed as each piece is made - inputs the
+  owner sends (reference pictures) first. Keep it under `Source/` or
+  another folder the game ignores. RimSort installs only `main` and the
+  release workflow only runs on `main`, so a preview branch ships nothing.
+- Scripts that produce art or sheets are committed with what they produce,
+  so any of it can be rebuilt.
+- A preview branch reaches `main` only when the owner approves it.
+
 ## Standing preferences
 
 - No Harmony, no hard dependencies, no new research projects. Other mods
