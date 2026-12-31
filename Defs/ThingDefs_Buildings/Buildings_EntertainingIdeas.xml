@@ -715,11 +715,11 @@
            Kept well under a tile deep so it reads as a panel on the wall's
            face rather than something standing in the room, and so it never
            covers a shelf or a chair put in front of it. -->
-      <drawSize>(1.75,1.75)</drawSize>
+      <drawSize>(1.5,1.5)</drawSize>
       <drawOffsetNorth>(0,0,-0.46)</drawOffsetNorth>
-      <drawOffsetSouth>(0,0,0.7241)</drawOffsetSouth>
-      <drawOffsetEast>(-0.5,0,-0.0159)</drawOffsetEast>
-      <drawOffsetWest>(0.5,0,-0.0159)</drawOffsetWest>
+      <drawOffsetSouth>(0,0,0.7397)</drawOffsetSouth>
+      <drawOffsetEast>(-0.5,0,-0.0003)</drawOffsetEast>
+      <drawOffsetWest>(0.5,0,-0.0003)</drawOffsetWest>
       <damageData>
         <enabled>false</enabled>
       </damageData>
@@ -752,7 +752,7 @@
       <li Class="EntertainingIdeas.CompProperties_FaceOpenSide"/>
       <li Class="EntertainingIdeas.CompProperties_DayCycleDisplay">
         <ticksPerFrame>14</ticksPerFrame>
-        <drawSize>(1.75,1.75)</drawSize>
+        <drawSize>(1.5,1.5)</drawSize>
         <!-- The view shows on the face the camera can see. On a north, east
              or west wall the panel's own texture draws what is visible. -->
         <rotateWithBuilding>false</rotateWithBuilding>
@@ -817,11 +817,11 @@
            Kept well under a tile deep so it reads as a panel on the wall's
            face rather than something standing in the room, and so it never
            covers a shelf or a chair put in front of it. -->
-      <drawSize>(2.75,2.75)</drawSize>
+      <drawSize>(2.5,2.5)</drawSize>
       <drawOffsetNorth>(-0.5,0,-0.46)</drawOffsetNorth>
-      <drawOffsetSouth>(0.5,0,0.7241)</drawOffsetSouth>
-      <drawOffsetEast>(-0.5,0,0.4841)</drawOffsetEast>
-      <drawOffsetWest>(0.5,0,-0.5159)</drawOffsetWest>
+      <drawOffsetSouth>(0.5,0,0.7397)</drawOffsetSouth>
+      <drawOffsetEast>(-0.5,0,0.4997)</drawOffsetEast>
+      <drawOffsetWest>(0.5,0,-0.5003)</drawOffsetWest>
       <damageData>
         <enabled>false</enabled>
       </damageData>
@@ -854,7 +854,7 @@
       <li Class="EntertainingIdeas.CompProperties_FaceOpenSide"/>
       <li Class="EntertainingIdeas.CompProperties_DayCycleDisplay">
         <ticksPerFrame>14</ticksPerFrame>
-        <drawSize>(2.75,2.75)</drawSize>
+        <drawSize>(2.5,2.5)</drawSize>
         <!-- The view shows on the face the camera can see. On a north, east
              or west wall the panel's own texture draws what is visible. -->
         <rotateWithBuilding>false</rotateWithBuilding>
@@ -919,11 +919,11 @@
            Kept well under a tile deep so it reads as a panel on the wall's
            face rather than something standing in the room, and so it never
            covers a shelf or a chair put in front of it. -->
-      <drawSize>(3.75,3.75)</drawSize>
+      <drawSize>(3.5,3.5)</drawSize>
       <drawOffsetNorth>(0,0,-0.46)</drawOffsetNorth>
-      <drawOffsetSouth>(0,0,0.7241)</drawOffsetSouth>
-      <drawOffsetEast>(-0.5,0,-0.0159)</drawOffsetEast>
-      <drawOffsetWest>(0.5,0,-0.0159)</drawOffsetWest>
+      <drawOffsetSouth>(0,0,0.7397)</drawOffsetSouth>
+      <drawOffsetEast>(-0.5,0,-0.0003)</drawOffsetEast>
+      <drawOffsetWest>(0.5,0,-0.0003)</drawOffsetWest>
       <damageData>
         <enabled>false</enabled>
       </damageData>
@@ -956,7 +956,7 @@
       <li Class="EntertainingIdeas.CompProperties_FaceOpenSide"/>
       <li Class="EntertainingIdeas.CompProperties_DayCycleDisplay">
         <ticksPerFrame>14</ticksPerFrame>
-        <drawSize>(3.75,3.75)</drawSize>
+        <drawSize>(3.5,3.5)</drawSize>
         <!-- The view shows on the face the camera can see. On a north, east
              or west wall the panel's own texture draws what is visible. -->
         <rotateWithBuilding>false</rotateWithBuilding>
