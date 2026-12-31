@@ -45,6 +45,13 @@
       <li>EI_PinballMachineBoomalope</li>
       <li>EI_PinballMachineMechRampage</li>
       <li>EI_PinballMachineArchotech</li>
+      <li>EI_PinballMachineNew</li>
+      <li>EI_PinballMachineBoomalopeNew</li>
+      <li>EI_PinballMachineMechRampageNew</li>
+      <li>EI_PinballMachineArchotechNew</li>
+      <li>EI_PinballSpaceExplorer</li>
+      <li>EI_PinballReconAdventure</li>
+      <li>EI_PinballRetroArcade</li>
     </thingDefs>
     <jobDef>EI_Play_Pinball</jobDef>
     <joyKind>Gaming_Dexterity</joyKind>

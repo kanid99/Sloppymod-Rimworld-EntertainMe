@@ -253,9 +253,75 @@
     </statBases>
   </ThingDef>
 
+  <!-- New-style tables: the classic ones keep their defNames, so tables
+       already built in a save stay classic. -->
+  <ThingDef Name="EI_PinballNewBase" ParentName="EI_JoyBuildingBase" Abstract="True">
+    <designatorDropdown>EI_PinballTables</designatorDropdown>
+    <graphicData>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <shaderType>CutoutComplex</shaderType>
+      <!-- New style: rebuilt from the owner's design sheets
+           (Source/TextureGen/pinball2_3d.py), rendered the way
+           vanilla furniture is drawn: the cabinet's top on its own tiles, the
+           legs dropping a little below them, heights standing up at 0.45.
+           drawSize and drawOffset come from fitness.fit_canvas. -->
+      <drawSize>(3,3)</drawSize>
+      <drawOffset>(0,0,0.1675)</drawOffset>
+      <shadowData>
+        <volume>(0.75,0.5,1.7)</volume>
+      </shadowData>
+      <damageData>
+        <rectN>(1.02,0.49,0.96,1.89)</rectN>
+        <rectS>(1.02,0.19,0.96,2.63)</rectS>
+        <rectE>(0.56,0.58,1.96,1.74)</rectE>
+        <rectW>(0.48,0.58,1.96,1.74)</rectW>
+      </damageData>
+    </graphicData>
+    <!-- RimWorld enlarges a building's icon by drawSize / size; this trims
+         that back so the 3D model fills its button. -->
+    <uiIconScale>0.7</uiIconScale>
+    <size>(1,2)</size>
+    <altitudeLayer>BuildingOnTop</altitudeLayer>
+    <rotatable>true</rotatable>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <fillPercent>0.5</fillPercent>
+    <pathCost>48</pathCost>
+    <canOverlapZones>false</canOverlapZones>
+    <!-- The cabinet runs two tiles deep; the player stands off the near end,
+         at the flippers. GenAdj.AdjustForRotation puts an even-sized building's
+         cells at Position.z and Position.z+1 when it faces north, and the art
+         puts the lockbar at that far end, so the player cell is +2 - the same
+         offset a three-deep cabinet wanted. Rotation carries it round, so a
+         south-facing machine puts its player two tiles south of Position. -->
+    <hasInteractionCell>true</hasInteractionCell>
+    <interactionCellOffset>(0,0,2)</interactionCellOffset>
+    <placeWorkers>
+      <li>PlaceWorker_PreventInteractionSpotOverlap</li>
+    </placeWorkers>
+    <constructEffect>ConstructMetal</constructEffect>
+    <constructionSkillPrerequisite>6</constructionSkillPrerequisite>
+    <building>
+      <joyKind>Gaming_Dexterity</joyKind>
+      <paintable>true</paintable>
+    </building>
+    <!-- Def inheritance APPENDS list entries, so anything a variant declares
+         for itself must not also live here, or the building ends up with two
+         of them. Power differs per table, so each table declares its own. -->
+    <comps>
+      <li Class="CompProperties_Flickable"/>
+      <!-- Electric games wear out like a television does: a breakdown cuts
+           the power until someone repairs it with a component. -->
+      <li Class="CompProperties_Breakdownable"/>
+    </comps>
+    <statBases>
+      <Flammability>1.0</Flammability>
+      <Mass>90</Mass>
+    </statBases>
+  </ThingDef>
+
   <ThingDef ParentName="EI_PinballMachineBase">
     <defName>EI_PinballMachine</defName>
-    <label>pinball machine</label>
+    <label>pinball machine (classic style)</label>
     <description>A solenoid-and-relay amusement table: one steel ball, two flippers, and a slab of glass between the player and a playfield of bumpers that whack the ball back the moment it touches them. The scoring reels clatter loudly enough to be heard three rooms away, which is either charm or grounds for a formal complaint, depending on who you ask.\n\nRewards a steady hand and good timing - regular play trains shooting.</description>
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/PinballClassic</texPath>
@@ -284,7 +350,7 @@
 
   <ThingDef ParentName="EI_PinballMachineBase">
     <defName>EI_PinballMachineBoomalope</defName>
-    <label>boomalope blitz pinball</label>
+    <label>boomalope blitz pinball (classic style)</label>
     <description>The same cabinet, rebuilt around a herd-chase theme and a pair of chemfuel flash pots that cough a gout of harmless flame over the backglass on a jackpot. The art is a lurid green boomalope going up like a dropped lamp. Colonists who have actually watched a boomalope go up find this hilarious, horrifying, or both.\n\nThe flash pots draw extra power and make it a rowdier, more memorable table than the standard build.</description>
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/PinballBoomalope</texPath>
@@ -314,7 +380,7 @@
 
   <ThingDef ParentName="EI_PinballMachineBase">
     <defName>EI_PinballMachineMechRampage</defName>
-    <label>mech rampage pinball</label>
+    <label>mech rampage pinball (classic style)</label>
     <description>A solid-state table with a microchip scoring brain, a ramp shaped like a downed centipede, and a voice chip that barks threats in mechanoid cant. Tighter shots, harsher tilt sensor, far more satisfying to beat.\n\nThe electronics hold a running high-score table, and colonists will absolutely fight over it.</description>
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/PinballMechRampage</texPath>
@@ -344,7 +410,7 @@
 
   <ThingDef ParentName="EI_PinballMachineBase">
     <defName>EI_PinballMachineArchotech</defName>
-    <label>archotech dreamtable</label>
+    <label>archotech dreamtable (classic style)</label>
     <description>A glitterworld pinball cabinet with no ball in it. The table reads the player's hands a half-second before they move and projects a ball that was always going to be exactly where they swing - so every player, however clumsy, walks away convinced they are extraordinary at pinball.\n\nIt is a very expensive, very beautiful lie, and nobody who plays it wants it corrected.</description>
     <graphicData>
       <texPath>EntertainingIdeas/Buildings/PinballArchotech</texPath>
@@ -375,6 +441,306 @@
     <researchPrerequisites>
       <li>Fabrication</li>
       <li>MicroelectronicsBasics</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_PinballNewBase">
+    <defName>EI_PinballMachineNew</defName>
+    <label>pinball machine (new style)</label>
+    <description>A solenoid-and-relay amusement table: one steel ball, two flippers, and a slab of glass between the player and a playfield of bumpers that whack the ball back the moment it touches them. The scoring reels clatter loudly enough to be heard three rooms away, which is either charm or grounds for a formal complaint, depending on who you ask.\n\nRewards a steady hand and good timing - regular play trains shooting.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/PinballClassicNew</texPath>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <WorkToBuild>9000</WorkToBuild>
+      <Beauty>6</Beauty>
+      <JoyGainFactor>1.25</JoyGainFactor>
+    </statBases>
+    <costList>
+      <Steel>65</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <comps>
+      <!-- The table's own play frames, per facing: the playfield redrawn with
+           the ball, the flippers and the lit bumpers, the backglass flashing. -->
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/PinballClassicNewPlay</framePath>
+        <frameCount>8</frameCount>
+        <ticksPerFrame>6</ticksPerFrame>
+        <drawSize>(3,3)</drawSize>
+        <perFacing>true</perFacing>
+        <playJobs>
+          <li>EI_Play_Pinball</li>
+        </playJobs>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <shortCircuitInRain>true</shortCircuitInRain>
+        <basePowerConsumption>120</basePowerConsumption>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>Electricity</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_PinballNewBase">
+    <defName>EI_PinballMachineBoomalopeNew</defName>
+    <label>boomalope blitz pinball (new style)</label>
+    <description>The same cabinet, rebuilt around a herd-chase theme and a pair of chemfuel flash pots that cough a gout of harmless flame over the backglass on a jackpot. The art is a lurid green boomalope going up like a dropped lamp. Colonists who have actually watched a boomalope go up find this hilarious, horrifying, or both.\n\nThe flash pots draw extra power and make it a rowdier, more memorable table than the standard build.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/PinballBoomalopeNew</texPath>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <WorkToBuild>11000</WorkToBuild>
+      <Beauty>9</Beauty>
+      <JoyGainFactor>1.35</JoyGainFactor>
+    </statBases>
+    <costList>
+      <Steel>70</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+      <Chemfuel>25</Chemfuel>
+    </costList>
+    <comps>
+      <!-- The table's own play frames, per facing: the playfield redrawn with
+           the ball, the flippers and the lit bumpers, the backglass flashing. -->
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/PinballBoomalopeNewPlay</framePath>
+        <frameCount>8</frameCount>
+        <ticksPerFrame>6</ticksPerFrame>
+        <drawSize>(3,3)</drawSize>
+        <perFacing>true</perFacing>
+        <playJobs>
+          <li>EI_Play_Pinball</li>
+        </playJobs>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <shortCircuitInRain>true</shortCircuitInRain>
+        <basePowerConsumption>150</basePowerConsumption>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>Electricity</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_PinballNewBase">
+    <defName>EI_PinballMachineMechRampageNew</defName>
+    <label>mech rampage pinball (new style)</label>
+    <description>A solid-state table with a microchip scoring brain, a ramp shaped like a downed centipede, and a voice chip that barks threats in mechanoid cant. Tighter shots, harsher tilt sensor, far more satisfying to beat.\n\nThe electronics hold a running high-score table, and colonists will absolutely fight over it.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/PinballMechRampageNew</texPath>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>160</MaxHitPoints>
+      <WorkToBuild>14000</WorkToBuild>
+      <Beauty>7</Beauty>
+      <JoyGainFactor>1.4</JoyGainFactor>
+    </statBases>
+    <costList>
+      <Steel>90</Steel>
+      <ComponentIndustrial>6</ComponentIndustrial>
+    </costList>
+    <comps>
+      <!-- The table's own play frames, per facing: the playfield redrawn with
+           the ball, the flippers and the lit bumpers, the backglass flashing. -->
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/PinballMechRampageNewPlay</framePath>
+        <frameCount>8</frameCount>
+        <ticksPerFrame>6</ticksPerFrame>
+        <drawSize>(3,3)</drawSize>
+        <perFacing>true</perFacing>
+        <playJobs>
+          <li>EI_Play_Pinball</li>
+        </playJobs>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <shortCircuitInRain>true</shortCircuitInRain>
+        <basePowerConsumption>180</basePowerConsumption>
+      </li>
+    </comps>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+    <researchPrerequisites>
+      <li>MicroelectronicsBasics</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_PinballNewBase">
+    <defName>EI_PinballMachineArchotechNew</defName>
+    <label>archotech dreamtable (new style)</label>
+    <description>A glitterworld pinball cabinet with no ball in it. The table reads the player's hands a half-second before they move and projects a ball that was always going to be exactly where they swing - so every player, however clumsy, walks away convinced they are extraordinary at pinball.\n\nIt is a very expensive, very beautiful lie, and nobody who plays it wants it corrected.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/PinballArchotechNew</texPath>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>180</MaxHitPoints>
+      <WorkToBuild>22000</WorkToBuild>
+      <Beauty>14</Beauty>
+      <JoyGainFactor>1.55</JoyGainFactor>
+    </statBases>
+    <costList>
+      <Plasteel>40</Plasteel>
+      <ComponentSpacer>3</ComponentSpacer>
+      <Gold>20</Gold>
+    </costList>
+    <comps>
+      <!-- The table's own play frames, per facing: the playfield redrawn with
+           the ball, the flippers and the lit bumpers, the backglass flashing. -->
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/PinballArchotechNewPlay</framePath>
+        <frameCount>8</frameCount>
+        <ticksPerFrame>6</ticksPerFrame>
+        <drawSize>(3,3)</drawSize>
+        <perFacing>true</perFacing>
+        <playJobs>
+          <li>EI_Play_Pinball</li>
+        </playJobs>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <shortCircuitInRain>true</shortCircuitInRain>
+        <basePowerConsumption>200</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>4</glowRadius>
+        <glowColor>(120,228,226,0)</glowColor>
+      </li>
+    </comps>
+    <constructionSkillPrerequisite>8</constructionSkillPrerequisite>
+    <researchPrerequisites>
+      <li>Fabrication</li>
+      <li>MicroelectronicsBasics</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_PinballNewBase">
+    <defName>EI_PinballSpaceExplorer</defName>
+    <label>space explorer pinball</label>
+    <description>A new-style cabinet with a rocket climbing the backglass and a playfield of planets to orbit. Lock three balls in the moon scoop and the table launches a multiball the colonists call liftoff, usually at the top of their voices.\n\nNobody in the colony has been to space on purpose, which only makes it more popular. Regular play trains shooting.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/PinballSpaceExplorer</texPath>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>150</MaxHitPoints>
+      <WorkToBuild>12000</WorkToBuild>
+      <Beauty>8</Beauty>
+      <JoyGainFactor>1.35</JoyGainFactor>
+    </statBases>
+    <costList>
+      <Steel>75</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <comps>
+      <!-- The table's own play frames, per facing: the playfield redrawn with
+           the ball, the flippers and the lit bumpers, the backglass flashing. -->
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/PinballSpaceExplorerPlay</framePath>
+        <frameCount>8</frameCount>
+        <ticksPerFrame>6</ticksPerFrame>
+        <drawSize>(3,3)</drawSize>
+        <perFacing>true</perFacing>
+        <playJobs>
+          <li>EI_Play_Pinball</li>
+        </playJobs>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <shortCircuitInRain>true</shortCircuitInRain>
+        <basePowerConsumption>150</basePowerConsumption>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>MicroelectronicsBasics</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_PinballNewBase">
+    <defName>EI_PinballReconAdventure</defName>
+    <label>recon adventure pinball</label>
+    <description>A new-style cabinet painted with a lone scout against a burning sunset. Clear the drop targets one at a time to move the patrol forward; miss the outlanes and the whole squad goes home.\n\nVeterans in the colony insist it is nothing like the real thing, then play it for an hour. Regular play trains shooting.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/PinballReconAdventure</texPath>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <WorkToBuild>10000</WorkToBuild>
+      <Beauty>7</Beauty>
+      <JoyGainFactor>1.3</JoyGainFactor>
+    </statBases>
+    <costList>
+      <Steel>70</Steel>
+      <ComponentIndustrial>3</ComponentIndustrial>
+    </costList>
+    <comps>
+      <!-- The table's own play frames, per facing: the playfield redrawn with
+           the ball, the flippers and the lit bumpers, the backglass flashing. -->
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/PinballReconAdventurePlay</framePath>
+        <frameCount>8</frameCount>
+        <ticksPerFrame>6</ticksPerFrame>
+        <drawSize>(3,3)</drawSize>
+        <perFacing>true</perFacing>
+        <playJobs>
+          <li>EI_Play_Pinball</li>
+        </playJobs>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <shortCircuitInRain>true</shortCircuitInRain>
+        <basePowerConsumption>130</basePowerConsumption>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>Electricity</li>
+    </researchPrerequisites>
+  </ThingDef>
+
+  <ThingDef ParentName="EI_PinballNewBase">
+    <defName>EI_PinballRetroArcade</defName>
+    <label>retro arcade pinball</label>
+    <description>A new-style cabinet done up in neon: a glowing grid on the backglass and lamps that chase each other round the playfield whether anyone is playing or not. It is nostalgic for an era nobody in the colony remembers, which is apparently how nostalgia works.\n\nThe neon throws a little light around the room. Regular play trains shooting.</description>
+    <graphicData>
+      <texPath>EntertainingIdeas/Buildings/PinballRetroArcade</texPath>
+    </graphicData>
+    <statBases>
+      <MaxHitPoints>140</MaxHitPoints>
+      <WorkToBuild>11000</WorkToBuild>
+      <Beauty>9</Beauty>
+      <JoyGainFactor>1.35</JoyGainFactor>
+    </statBases>
+    <costList>
+      <Steel>70</Steel>
+      <ComponentIndustrial>4</ComponentIndustrial>
+    </costList>
+    <comps>
+      <!-- The table's own play frames, per facing: the playfield redrawn with
+           the ball, the flippers and the lit bumpers, the backglass flashing. -->
+      <li Class="EntertainingIdeas.CompProperties_AnimatedScreen">
+        <framePath>EntertainingIdeas/Buildings/PinballRetroArcadePlay</framePath>
+        <frameCount>8</frameCount>
+        <ticksPerFrame>6</ticksPerFrame>
+        <drawSize>(3,3)</drawSize>
+        <perFacing>true</perFacing>
+        <playJobs>
+          <li>EI_Play_Pinball</li>
+        </playJobs>
+      </li>
+      <li Class="CompProperties_Power">
+        <compClass>CompPowerTrader</compClass>
+        <shortCircuitInRain>true</shortCircuitInRain>
+        <basePowerConsumption>160</basePowerConsumption>
+      </li>
+      <li Class="CompProperties_Glower">
+        <glowRadius>3</glowRadius>
+        <glowColor>(240,110,200,0)</glowColor>
+      </li>
+    </comps>
+    <researchPrerequisites>
+      <li>Electricity</li>
     </researchPrerequisites>
   </ThingDef>
 
