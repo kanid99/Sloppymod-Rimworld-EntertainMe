@@ -30,7 +30,8 @@ GAMES = {                                 # table: (screen drawer, the trim colo
     "CocktailInfest": (g.draw_infest_screen, g.INF_GREEN[:3]),
 }
 TURN = {"south": 0, "east": 90, "north": 180, "west": -90}    # as the 3D tables turn their top
-STRIPE_INSET, STRIPE_WIDTH, STRIPE_STRENGTH = 24, 9, 0.42     # at the references' 1024 px
+STRIPE_INSET, STRIPE_WIDTH, STRIPE_STRENGTH = 24, 12, 0.68    # at the references' 1024 px
+LINER_WIDTH, LINER_DARKEN = 4, 0.22                           # a very faint dark line just inside it
 
 
 def key(path):
@@ -75,10 +76,13 @@ def add_stripe(a, colour):
     """A thin band in the game's colour just inside the wood's edge."""
     top = wood_top(a)
     inner = _erode(top, STRIPE_INSET)
-    band = (inner > 0) & (_erode(inner, STRIPE_WIDTH) == 0)
+    inside = _erode(inner, STRIPE_WIDTH)
+    band = (inner > 0) & (inside == 0)
+    liner = (inside > 0) & (_erode(inside, LINER_WIDTH) == 0)
     out = a.copy().astype(np.float32)
     col = np.array(colour, np.float32)
     out[band, :3] = out[band, :3] * (1 - STRIPE_STRENGTH) + col * STRIPE_STRENGTH
+    out[liner, :3] = out[liner, :3] * (1 - LINER_DARKEN)
     return out.clip(0, 255).astype(np.uint8)
 
 
@@ -181,7 +185,7 @@ def sheet(made):
     d = ImageDraw.Draw(s)
     for r, name in enumerate(GAMES):
         y = 10 + r * 330
-        d.text((10, y), name + ":  now (south)  |  reference cabinet, screen the size of ours (south, east), footprints 1x1 and 1x2",
+        d.text((10, y), name + ":  now (south)  |  reference cabinet on a 1x2, screen the size of ours (south, east, north)",
                fill=(255, 220, 120, 255))
         cells = [(Image.open(os.path.join(TEX, name + "_south.png")).convert("RGBA"), "south", "now"),
                  (made[(name, "south")], "south", "new"), (made[(name, "east")], "east", "new"),
@@ -191,9 +195,10 @@ def sheet(made):
             cd = ImageDraw.Draw(c)
             cx, cy = 145, 150
             cd.rectangle([cx - S / 2, cy - S / 2, cx + S / 2, cy + S / 2], outline=(255, 255, 255, 150), width=2)
-            if which == "new":
+            if which == "new":                 # the 1x2 footprint, in place of the 1x1
+                c.paste(floor, (0, 0, 290, 300))
                 w2, h2 = (S, 2 * S) if f in ("south", "north") else (2 * S, S)
-                cd.rectangle([cx - w2 / 2, cy - h2 / 2, cx + w2 / 2, cy + h2 / 2], outline=(120, 220, 255, 160), width=2)
+                cd.rectangle([cx - w2 / 2, cy - h2 / 2, cx + w2 / 2, cy + h2 / 2], outline=(255, 255, 255, 150), width=2)
             if which == "now":
                 im = im.copy()          # the current table: drawSize 1.5, 0.0434 south of centre
                 c.alpha_composite(im, (cx - im.width // 2, int(cy + 0.0434 * S - im.height / 2)))
