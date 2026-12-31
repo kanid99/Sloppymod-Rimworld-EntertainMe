@@ -1,7 +1,8 @@
 """Before/after sheet for the vista panels on a drawn wall, at their in-game
 offsets: python3 Source/TextureGen/vista_sheet.py OLD_DIR '{json offsets}'.
 OLD_DIR holds the previous textures (VistaPanel*_{facing}.png and the
-VistaPanel3Day_2 frame); offsets are what vista3d.build printed, per size."""
+VistaPanel3Day_2 frame) - the 0.9.114 3D panels; offsets are what
+vista3d.build printed, per size."""
 import json
 import os
 import sys
@@ -44,7 +45,10 @@ def place(scene, img, w, h, cell, off):
 def main(old_dir, new):
     os.makedirs(OUT, exist_ok=True)
     rows = []
-    old_off = {"South": (0, 0.74), "East": (-0.66, 0)}
+    # The current (0.9.114) panels: square 3D renders at these sizes and offsets.
+    old = {1: (1.75, {"South": (0, 0.7241), "East": (-0.5, -0.0159)}),
+           2: (2.75, {"South": (0.5, 0.7241), "East": (-0.5, 0.4841)}),
+           3: (3.75, {"South": (0, 0.7241), "East": (-0.5, -0.0159)})}
     for tiles in (1, 2, 3):
         name = "VistaPanel%d" % tiles
         ds, offs = new[str(tiles)]
@@ -54,7 +58,7 @@ def main(old_dir, new):
             sc, cell = south_wall()
             if which == "old":
                 im = Image.open(os.path.join(old_dir, name + "_south.png")).convert("RGBA")
-                place(sc, im, tiles, 0.36, cell, (lat, 0.74))
+                place(sc, im, old[tiles][0], old[tiles][0], cell, old[tiles][1]["South"])
             else:
                 im = Image.open(os.path.join(TEX, name + "_south.png")).convert("RGBA")
                 if which:
@@ -64,7 +68,7 @@ def main(old_dir, new):
         for label, which in (("before, west wall", "old"), ("new, west wall", "new")):
             sc, cell = west_wall()
             if which == "old":
-                place(sc, Image.open(os.path.join(old_dir, name + "_east.png")).convert("RGBA"), 0.36, tiles, cell, (-0.66, lat))
+                place(sc, Image.open(os.path.join(old_dir, name + "_east.png")).convert("RGBA"), old[tiles][0], old[tiles][0], cell, old[tiles][1]["East"])
             else:
                 place(sc, Image.open(os.path.join(TEX, name + "_east.png")).convert("RGBA"), ds, ds, cell, offs["East"])
             cells.append((label, sc))
